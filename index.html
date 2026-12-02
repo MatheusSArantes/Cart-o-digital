@@ -113,9 +113,20 @@ header{position:relative;container-type:inline-size}
 .nome{margin-top:24px;font-family:var(--titulo);font-weight:700;line-height:1.15;letter-spacing:-.025em;
   font-size:max(1.5rem,min(2.5rem,calc((100vw - 2 * var(--margem)) / var(--k))));
   font-size:max(1.5rem,min(2.5rem,calc(100cqi / var(--k))));text-wrap:balance}
-.cargo{margin-top:6px;font-size:1rem;line-height:1.4;color:var(--tinta-2)}
+/* Foto e logo da Ouronova lado a lado; o botão de tema fica no canto direito da mesma linha */
+.topo{display:flex;align-items:center;gap:16px}
+.logo{flex:0 1 148px;min-width:0}
+.logo img{display:block;width:100%;height:auto}
+/* Logo colorida no tema claro e negativa (letras brancas) no escuro, como no guia de identidade visual */
+.logo .logo-escuro{display:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="claro"]) .logo .logo-claro{display:none}
+  :root:not([data-tema="claro"]) .logo .logo-escuro{display:block}
+}
+:root[data-tema="escuro"] .logo .logo-claro{display:none}
+:root[data-tema="escuro"] .logo .logo-escuro{display:block}
 /* Botão de tema, no canto do cabeçalho */
-.tema{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;
+.tema{flex:none;align-self:flex-start;margin-left:auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;
   border:1px solid var(--fio-2);background:transparent;color:var(--tinta-2);cursor:pointer;-webkit-tap-highlight-color:transparent;
   transition:background-color .2s,border-color .2s,color .2s}
 .tema .ic{width:1.25rem;height:1.25rem}
@@ -208,7 +219,7 @@ dialog:not([open]){display:none}
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   header>*,main>*{animation:entra .6s cubic-bezier(.2,.7,.2,1) both}
-  .nome{animation-delay:.05s}.cargo{animation-delay:.1s}
+  .nome{animation-delay:.05s}
   .btn-salvar{animation-delay:.2s}.contatos{animation-delay:.25s}.apresente{animation-delay:.3s}
 }
 
@@ -291,11 +302,15 @@ dialog:not([open]){display:none}
   <header>
     <!-- Foto: foto.jpg, quadrada, 288 x 288 px (3 vezes os 96 px exibidos), JPEG progressivo.
          O selo sempre recorta em círculo; para trocar, veja o README. -->
-    <div class="avatar"><img src="foto.jpg" alt="Foto de Matheus Sodré Arantes" width="96" height="96" decoding="async"></div>
+    <div class="topo">
+      <div class="avatar"><img src="foto.jpg" alt="Foto de Matheus Sodré Arantes" width="96" height="96" decoding="async"></div>
+      <!-- Logo da Ouronova (assinatura principal sem tagline, do guia de identidade visual):
+           versão colorida no tema claro e negativa no escuro. Não alterar cores nem proporções. -->
+      <span class="logo"><img class="logo-claro" src="logo-ouronova.png" alt="Ouronova" width="148" height="28" decoding="async"><img class="logo-escuro" src="logo-ouronova-negativo.png" alt="Ouronova" width="148" height="28" decoding="async"></span>
+      <!-- Sem JavaScript o botão fica oculto e o site segue o tema do celular -->
+      <button class="tema" type="button" id="btn-tema" aria-label="Mudar o tema" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
+    </div>
     <h1 class="nome">Matheus Sodré Arantes</h1>
-    <p class="cargo">Ouronova</p>
-    <!-- Sem JavaScript o botão fica oculto e o site segue o tema do celular -->
-    <button class="tema" type="button" id="btn-tema" aria-label="Mudar o tema" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
   </header>
 
   <main>

@@ -15,6 +15,7 @@ Hospedagem no GitHub Pages, só com arquivos estáticos: não há framework, dep
 * `index.html`: a página inteira, com CSS e JavaScript embutidos.
 * `contato.vcf`: o contato no formato vCard 3.0, com foto. É o que o botão "Salvar contato" abre.
 * `foto.jpg`: a foto do topo, 288 x 288 px (3 vezes os 96 px exibidos), JPEG progressivo.
+* `logo-ouronova.png` e `logo-ouronova-negativo.png`: logo da Ouronova ao lado da foto, colorida no tema claro e negativa no escuro (444 x 85 px, 3 vezes os 148 px exibidos).
 * `favicon.svg`: ícone da aba com o monograma MA; troca de cor quando o navegador está no tema escuro.
 * `apple-touch-icon.png`: ícone de 180 x 180 px usado quando alguém adiciona a página à tela de início do iPhone.
 * `og.png`: imagem da prévia do link no WhatsApp e nas redes (1200 x 630 px).
@@ -51,12 +52,12 @@ Em `contato.vcf`: `N` (sobrenome;nome;nome do meio;;) e `FN`.
 
 Depois, gere de novo o `og.png` e os fundos de tela, que mostram o nome (e também `favicon.svg` e `apple-touch-icon.png`, se as iniciais mudarem).
 
-### Empresa
+### Empresa e logo
 
-* `index.html`: `<p class="cargo">` (a linha abaixo do nome), `og:description` e `og:image:alt`;
-* `contato.vcf`: `ORG`;
-* para mostrar também um cargo, escreva `Cargo · Empresa` em `<p class="cargo">` e acrescente a linha `TITLE:` no `contato.vcf`, logo depois de `ORG`;
-* depois, gere de novo o `og.png`, que mostra essa linha.
+* No site, a empresa aparece pela logo ao lado da foto (`<span class="logo">` em `index.html`). Ela vem do guia de identidade visual da Ouronova (assinatura principal sem tagline): a versão colorida, com letras pretas, aparece no tema claro e a negativa, com letras brancas, no escuro. Nos dois casos o quadrado é vermelho. Não altere cores nem proporções; para trocar, exporte as duas versões em PNG com fundo transparente, 444 x 85 px, e mantenha os nomes dos arquivos.
+* Também em `index.html`: `og:description` e `og:image:alt`. No `contato.vcf`: `ORG`.
+* Para mostrar um cargo, coloque um `<p>` com o texto logo abaixo do `<h1 class="nome">` e acrescente a linha `TITLE:` no `contato.vcf`, logo depois de `ORG`.
+* O `og.png` mostra a empresa em texto (`--subtitle`); gere de novo se ela mudar.
 
 ### Telefone
 
@@ -158,7 +159,7 @@ O WhatsApp guarda a prévia de cada link por um tempo. Depois de trocar o `og.pn
 * Nada sobre o visitante é guardado: sem cookies, sem analytics e sem servidor próprio. A única coisa salva é a escolha de tema (claro ou escuro), no `localStorage` do próprio celular, e só se a pessoa tocar no botão do canto. O formulário só monta o texto no navegador; quem envia é o WhatsApp ou o e-mail do visitante, e o que ele digita não passa pelo site.
 * Nenhuma requisição externa ao carregar: fontes, ícones, foto e QR code saem do próprio site. Só os links que a pessoa toca (WhatsApp, LinkedIn) levam para fora, e sem informar de onde ela veio (`referrer` desligado).
 * Telefone e e-mail são públicos por escolha: o cartão existe para que liguem e escrevam, então qualquer pessoa com o link vê esses dados e pode salvá-los. O repositório do GitHub Pages também é público. Coloque aqui só dados que podem ser públicos.
-* A Ouronova aparece só como texto. O site não usa logotipo, paleta nem fonte oficiais da empresa; o verde-petróleo do site não é cor da marca.
+* A logo da Ouronova segue o guia de identidade visual da empresa (versões oficiais, sem alterar cores nem proporções). As demais cores e a fonte do site não são da marca; o verde-petróleo não é cor da Ouronova.
 
 ## Publicação no GitHub Pages
 
@@ -178,7 +179,7 @@ Antes de divulgar, teste no celular: o botão "Salvar contato", cada contato de 
 * Sem JavaScript, os botões de contato continuam funcionando. O formulário mostra só o campo de mensagem e envia o texto para o WhatsApp (um aviso pede para incluir o nome nela). Ficam escondidos os campos de nome e empresa, o botão de e-mail, o botão de tema e os botões Compartilhar e QR code do rodapé.
 * O WhatsApp do formulário abre com `window.open(url, '_blank')` seguido de `w.opener = null`, e cai para `location.href` só quando o navegador bloqueia a janela (retorno `null`). É um desvio consciente da forma literal `window.open(url, '_blank', 'noopener')`: com o recurso 'noopener' o retorno é sempre `null`, então não daria para saber se a janela abriu, e o plano B abriria o WhatsApp duas vezes. Pelo mesmo motivo não há temporizadores, que podem abrir o wa.me em dobro quando o navegador abre a aba em segundo plano.
 * Em telas baixas, como a do iPhone SE, o topo encolhe para o WhatsApp caber na primeira tela.
-* O site segue o tema do celular (claro ou escuro). O botão do canto, com sol ou lua, troca o tema; a escolha fica guardada naquele aparelho e vale nas próximas visitas.
+* O site segue o tema do celular (claro ou escuro). O botão do canto, com sol ou lua, troca o tema, e a logo muda junto (colorida no claro, negativa no escuro); a escolha fica guardada naquele aparelho e vale nas próximas visitas.
 * Um toque duplo rápido em "Enviar pelo WhatsApp" ou "Enviar por e-mail" abre o destino uma vez só.
 * "Compartilhar" usa o menu de compartilhamento do celular. Sem ele, copia o link e avisa "Link copiado"; se nem copiar der, mostra o endereço.
 
