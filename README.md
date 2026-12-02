@@ -78,9 +78,13 @@ Depois, gere de novo o `og.png` e os fundos de tela, que mostram o nome (e tamb�
 * `index.html`: o `href` `https://www.linkedin.com/in/matheussodr%C3%A9arantes` (o "é" vai codificado como `%C3%A9`, sem parâmetros de rastreamento) e o texto visível `linkedin.com/in/matheussodréarantes`;
 * `contato.vcf`: `X-SOCIALPROFILE;TYPE=linkedin:`.
 
+### Frase do rodapé
+
+* `index.html`: `<p class="assina">`, no fim da página (hoje, "É um prazer conhecer você.").
+
 ### Endereço do site
 
-* `index.html`: `og:url`, `og:image`, o rodapé `<p class="assina">`, o texto do diálogo do QR `<p class="dlg-url">` e a constante `SITE`;
+* `index.html`: `og:url`, `og:image`, o texto do diálogo do QR `<p class="dlg-url">` e a constante `SITE`;
 * `contato.vcf`: `URL:`;
 * depois, gere de novo `qr.svg`, `og.png` e os fundos de tela, porque o QR muda.
 
@@ -168,7 +172,7 @@ O site fica no repositório público `MatheusSArantes/Cart-o-digital` e vai ao a
 * A branch publicada é a `gh-pages`. A `main` guarda exatamente o mesmo conteúdo.
 * Para atualizar: faça o commit na `main` e envie para as duas branches com `git push origin main main:gh-pages`. Em um ou dois minutos a nova versão está no ar.
 * Se a publicação parar, confira em Settings > Pages se a origem está em "Deploy from a branch", branch `gh-pages`, pasta `/ (root)`.
-* Os caminhos internos são relativos (`contato.vcf`, `foto.jpg`, `fonts/...`), por isso o site funciona dentro da subpasta `/Cart-o-digital/`. Se o repositório mudar de nome, o endereço muda junto: atualize a URL em `index.html` (meta `og:url` e `og:image`, constante `SITE`, rodapé e janela do QR code) e em `contato.vcf` (linha `URL`), e gere de novo o QR code e os fundos de tela com `ferramentas/gerar-imagens.js`. O QR code antigo deixa de funcionar.
+* Os caminhos internos são relativos (`contato.vcf`, `foto.jpg`, `fonts/...`), por isso o site funciona dentro da subpasta `/Cart-o-digital/`. Se o repositório mudar de nome, o endereço muda junto: atualize a URL em `index.html` (meta `og:url` e `og:image`, constante `SITE` e janela do QR code) e em `contato.vcf` (linha `URL`), e gere de novo o QR code e os fundos de tela com `ferramentas/gerar-imagens.js`. O QR code antigo deixa de funcionar.
 
 O GitHub Pages entrega o `.vcf` como `text/x-vcard`. No iPhone, tocar em "Salvar contato" abre direto a tela "Criar Novo Contato"; por isso o link não tem o atributo `download`, que faria o arquivo só ser baixado.
 
