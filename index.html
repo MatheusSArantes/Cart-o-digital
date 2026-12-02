@@ -204,6 +204,19 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 .toast .ic{width:1.125rem;height:1.125rem;stroke-width:2}
 .toast:not(.ok) .ic{display:none}
 
+/* Barra fixa no topo, no estilo da Ouronova: preto da marca e logo negativa (letras brancas, quadrado vermelho).
+   Aparece quando o nome sai da tela; é só visual (aria-hidden) e um toque nela volta ao início. */
+.barra{position:fixed;top:0;left:0;right:0;z-index:20;background:#0d0d0d;color:#fff;cursor:pointer;
+  padding:env(safe-area-inset-top) max(var(--margem),env(safe-area-inset-right)) 0 max(var(--margem),env(safe-area-inset-left));
+  box-shadow:0 1px 0 rgba(255,255,255,.08),0 12px 30px -14px rgba(0,0,0,.55);
+  transform:translateY(-100%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s}
+.barra.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.barra-corpo{max-width:404px;height:56px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.barra-foto{flex:none;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.barra-nome{min-width:0;font-weight:650;font-size:clamp(.75rem,3.9vw,.9375rem);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra-logo{flex:none;display:block;width:84px;height:auto;margin-left:auto}
+@media (min-width:600px){.barra-corpo{max-width:368px}}
+
 /* QR code */
 .dlg{width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:24px;background:var(--superficie);color:var(--tinta);box-shadow:0 0 0 1px var(--fio),0 30px 80px -20px rgba(0,0,0,.45);overflow:auto}
 .dlg::backdrop{background:var(--veu-fundo)}
@@ -313,6 +326,15 @@ dialog:not([open]){display:none}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5l10-10"/></symbol>
 </svg>
+
+<!-- Barra fixa do topo (só visual): aparece ao rolar a página -->
+<div class="barra" id="barra" aria-hidden="true">
+  <div class="barra-corpo">
+    <img class="barra-foto" src="foto.jpg" alt="" width="32" height="32" decoding="async">
+    <span class="barra-nome">Matheus Sodré Arantes</span>
+    <img class="barra-logo" src="logo-ouronova-negativo.png" alt="" width="84" height="16" decoding="async">
+  </div>
+</div>
 
 <div class="cartao">
   <header>
@@ -536,6 +558,18 @@ dialog:not([open]){display:none}
   dlg.addEventListener('pointerdown', function (ev) { toqueFora = ev.target === dlg; });
   dlg.addEventListener('click', function (ev) { if (ev.target === dlg && toqueFora) fechar(); toqueFora = false; });
   dlg.addEventListener('close', function () { btnQr.focus(); });
+
+  /* Barra fixa: aparece quando o nome sai da tela; um toque nela volta ao início */
+  var barra = $('barra');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (itens) {
+      barra.classList.toggle('on', !itens[0].isIntersecting && itens[0].boundingClientRect.top < 0);
+    }).observe(document.querySelector('.nome'));
+    barra.addEventListener('click', function () {
+      var suave = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+    });
+  }
 
   /* Foto ampliada: o X, o Esc ou um toque fora da foto fecham */
   var linkFoto = $('link-foto'), dlgFoto = $('dlg-foto'), palco = $('foto-palco'), toqueForaFoto = false;
