@@ -377,13 +377,13 @@ dialog:not([open]){display:none}
     <section class="contatos" aria-labelledby="t-contatos">
       <h2 class="rotulo" id="t-contatos">Fale comigo</h2>
       <ul class="lista" role="list">
-        <li><a class="item item-wa" href="https://wa.me/552176122060?text=Ol%C3%A1%2C%20Matheus!%20Vim%20pelo%20seu%20cart%C3%A3o%20digital." target="_blank" rel="noopener noreferrer">
+        <li><a class="item item-wa" href="https://wa.me/5521976122069?text=Ol%C3%A1%2C%20Matheus!%20Vim%20pelo%20seu%20cart%C3%A3o%20digital." target="_blank" rel="noopener noreferrer">
           <span class="item-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></span>
           <span class="item-txt"><span class="item-rot">WhatsApp</span><span class="item-val">Mande uma mensagem</span><span class="sr"> (abre em nova aba)</span></span>
           <svg class="ic chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></a></li>
-        <li><a class="item" href="tel:+5521976122060">
+        <li><a class="item" href="tel:+5521976122069">
           <span class="item-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-tel"/></svg></span>
-          <span class="item-txt"><span class="item-rot">Ligar</span><span class="item-val"><span class="nw">+55 (21)</span> <span class="nw">97612-2060</span></span></span>
+          <span class="item-txt"><span class="item-rot">Ligar</span><span class="item-val"><span class="nw">+55 (21)</span> <span class="nw">97612-2069</span></span></span>
           <svg class="ic chev" aria-hidden="true" focusable="false"><use href="#i-chev"/></svg></a></li>
         <li><a class="item" href="mailto:matheus.sodre.arantes@gmail.com?subject=Ol%C3%A1%2C%20Matheus">
           <span class="item-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg></span>
@@ -399,12 +399,12 @@ dialog:not([open]){display:none}
     <section class="apresente" aria-labelledby="t-apresente">
       <p class="rotulo">Sua vez</p>
       <h2 id="t-apresente">Se apresente</h2>
-      <!-- Sem JavaScript: o formulário faz GET para https://wa.me/552176122060 levando só o campo
+      <!-- Sem JavaScript: o formulário faz GET para https://wa.me/5521976122069 levando só o campo
            Mensagem (name="text"), que o WhatsApp abre como texto pronto. Nome e empresa ficam ocultos
            (classe so-js), por isso o aviso em <noscript> pede o nome dentro da mensagem; o botão de e-mail
            fica oculto até o script carregar. Com JavaScript, o script valida o nome, monta o texto
            completo e abre o WhatsApp ou o e-mail. -->
-      <form id="form-apresente" action="https://wa.me/552176122060" method="get" target="_blank" rel="noopener noreferrer">
+      <form id="form-apresente" action="https://wa.me/5521976122069" method="get" target="_blank" rel="noopener noreferrer">
         <div class="campo so-js">
           <label for="f-nome">Seu nome</label>
           <input id="f-nome" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="80" aria-required="true">
@@ -462,8 +462,7 @@ dialog:not([open]){display:none}
   /* Um ouvinte de toque vazio faz o Safari do iOS aplicar :active (o único retorno visual dos botões) */
   document.addEventListener('touchstart', function () {}, { passive: true });
 
-  /* WhatsApp: a conta está cadastrada sem o 9 da frente (comum em números antigos); ligação e vCard usam o número com o 9 */
-  var WHATSAPP = '552176122060';
+  var WHATSAPP = '5521976122069';
   var EMAIL = 'matheus.sodre.arantes@gmail.com';
   var SITE = 'https://matheussarantes.github.io/Cart-o-digital/';
   var NOME = 'Matheus Sodré Arantes';

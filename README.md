@@ -62,11 +62,11 @@ Depois, gere de novo o `og.png` e os fundos de tela, que mostram o nome (e tamb�
 
 ### Telefone
 
-* WhatsApp em "Fale comigo": `https://wa.me/552176122060?text=...` (código do país, DDD e número, só dígitos, sem o +). Atenção: o WhatsApp usa o número sem o 9 da frente, porque a conta está cadastrada assim (é comum em números antigos); se um dia o WhatsApp disser que o número não usa o app, teste com e sem o 9;
-* Ligar: `tel:+5521976122060` e o texto visível, dividido em `<span class="nw">+55 (21)</span>` e `<span class="nw">97612-2060</span>` para o número só quebrar depois do DDD;
-* formulário "Se apresente": `action="https://wa.me/552176122060"` e o comentário logo acima dele;
-* a constante `WHATSAPP` no script (também sem o 9);
-* `contato.vcf`: `TEL;TYPE=CELL,VOICE:+5521976122060`.
+* WhatsApp em "Fale comigo": `https://wa.me/5521976122069?text=...` (código do país, DDD e número com o 9, só dígitos, sem o +);
+* Ligar: `tel:+5521976122069` e o texto visível, dividido em `<span class="nw">+55 (21)</span>` e `<span class="nw">97612-2069</span>` para o número só quebrar depois do DDD;
+* formulário "Se apresente": `action="https://wa.me/5521976122069"` e o comentário logo acima dele;
+* a constante `WHATSAPP` no script;
+* `contato.vcf`: `TEL;TYPE=CELL,VOICE:+5521976122069`.
 
 ### E-mail
 
