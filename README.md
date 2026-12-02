@@ -14,12 +14,12 @@ Hospedagem no GitHub Pages, só com arquivos estáticos: não há framework, dep
 
 * `index.html`: a página inteira, com CSS e JavaScript embutidos.
 * `contato.vcf`: o contato no formato vCard 3.0, com foto. É o que o botão "Salvar contato" abre.
-* `foto.jpg`: a foto do topo, 240 x 240 px (3 vezes os 80 px exibidos), JPEG progressivo.
+* `foto.jpg`: a foto do topo, 288 x 288 px (3 vezes os 96 px exibidos), JPEG progressivo.
 * `favicon.svg`: ícone da aba com o monograma MA; troca de cor quando o navegador está no tema escuro.
 * `apple-touch-icon.png`: ícone de 180 x 180 px usado quando alguém adiciona a página à tela de início do iPhone.
 * `og.png`: imagem da prévia do link no WhatsApp e nas redes (1200 x 630 px).
 * `qr.svg`: QR code do endereço do site, mostrado pelo botão "QR code".
-* `fonts/`: Instrument Serif normal e itálico, servidas pelo próprio site.
+* `fonts/`: Plus Jakarta Sans, fonte variável com pesos de 200 a 800, servida pelo próprio site.
 * `ferramentas/gerar-imagens.js`: gera de novo `og.png`, `apple-touch-icon.png`, `favicon.svg`, `qr.svg` e os fundos de tela.
 * `README.md`: este guia.
 * `.nojekyll`: arquivo vazio que faz o GitHub Pages publicar os arquivos como estão, sem passar pelo Jekyll.
@@ -36,7 +36,7 @@ Em `index.html`:
 
 * no `<head>`: `<title>`, `<meta name="description">`, `og:title` e `og:image:alt`;
 * o `alt` da foto: `Foto de Matheus Sodré Arantes`;
-* o título `<h1 class="nome">`: cada `<span>` é uma linha (`Matheus Sodré` e `Arantes`), então é ali que se escolhe onde o nome quebra;
+* o título `<h1 class="nome">`. O nome fica numa linha só: o tamanho da letra acompanha a largura da tela, calculado pela variável `--k` do CSS (a largura do nome em "em" na fonte do título, com uns 4% de folga). Se o nome mudar, meça de novo e ajuste `--k`;
 * a constante `NOME` no script, usada pelo botão Compartilhar.
 
 As saudações usam o primeiro nome ("Olá, Matheus!"):
@@ -49,10 +49,13 @@ Para codificar um texto novo, rode no console do navegador, por exemplo, `encode
 
 Em `contato.vcf`: `N` (sobrenome;nome;nome do meio;;) e `FN`.
 
-### Cargo e empresa
+Depois, gere de novo o `og.png` e os fundos de tela, que mostram o nome (e também `favicon.svg` e `apple-touch-icon.png`, se as iniciais mudarem).
 
-* `index.html`: `<p class="cargo">`, `og:description` e `og:image:alt`;
-* `contato.vcf`: `TITLE` e `ORG`;
+### Empresa
+
+* `index.html`: `<p class="cargo">` (a linha abaixo do nome), `og:description` e `og:image:alt`;
+* `contato.vcf`: `ORG`;
+* para mostrar também um cargo, escreva `Cargo · Empresa` em `<p class="cargo">` e acrescente a linha `TITLE:` no `contato.vcf`, logo depois de `ORG`;
 * depois, gere de novo o `og.png`, que mostra essa linha.
 
 ### Telefone
@@ -92,7 +95,7 @@ Em `contato.vcf`: `N` (sobrenome;nome;nome do meio;;) e `FN`.
 A foto aparece em três lugares: `foto.jpg` (o site), a linha `PHOTO` do `contato.vcf` (a agenda de quem salva o contato) e o `og.png` (a prévia do link).
 
 1. Comece com uma foto quadrada, com o rosto no centro. O site sempre mostra a foto recortada em círculo, então os cantos não aparecem. Guarde o original fora do repositório.
-2. Na raiz do repositório, rode o comando abaixo trocando `minha-foto.jpg` pelo caminho da foto. Ele precisa de Python 3 com Pillow (`pip install pillow`) e funciona no Terminal do macOS, no Linux e no Git Bash do Windows.
+2. Na raiz do repositório, rode o comando abaixo trocando `minha-foto.jpg` pelo caminho da foto. Ele precisa de Python 3 com Pillow (`pip install pillow`) e funciona no Terminal do macOS, no Linux e no Git Bash do Windows. No Windows, se `python3` não existir, troque por `py -3` (ou `python`).
 
    ```bash
    python3 -c '
@@ -101,7 +104,7 @@ A foto aparece em três lugares: `foto.jpg` (o site), a linha `PHOTO` do `contat
    im = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert("RGB")
    lado = min(im.size)
    im = im.crop(((im.width - lado) // 2, (im.height - lado) // 2, (im.width + lado) // 2, (im.height + lado) // 2))
-   im.resize((240, 240), Image.LANCZOS).save("foto.jpg", quality=90, optimize=True, progressive=True)
+   im.resize((288, 288), Image.LANCZOS).save("foto.jpg", quality=84, optimize=True, progressive=True)
    b = io.BytesIO()
    im.resize((320, 320), Image.LANCZOS).save(b, "JPEG", quality=85, optimize=True)
    s = "PHOTO;ENCODING=b;TYPE=JPEG:" + base64.b64encode(b.getvalue()).decode()
@@ -112,7 +115,7 @@ A foto aparece em três lugares: `foto.jpg` (o site), a linha `PHOTO` do `contat
    ' minha-foto.jpg
    ```
 
-   Ele grava `foto.jpg` (240 x 240 px, JPEG progressivo) e troca só a linha `PHOTO` do `contato.vcf` (320 x 320 px em base64, já dividida em linhas de 75 bytes com CRLF). Se a foto não for quadrada, ele corta o centro.
+   Ele grava `foto.jpg` (288 x 288 px, JPEG progressivo) e troca só a linha `PHOTO` do `contato.vcf` (320 x 320 px em base64, já dividida em linhas de 75 bytes com CRLF). Se a foto não for quadrada, ele corta o centro.
 3. Gere de novo o `og.png` com a foto nova (próxima seção), passando `--photo` com a foto original ou com a própria `foto.jpg`.
 
 ## Imagens e fundos de tela
@@ -128,19 +131,19 @@ Dependências:
 Comando, na raiz do repositório:
 
 ```bash
-node ferramentas/gerar-imagens.js --site . --wallpapers ../fundos-de-tela --name "Matheus Sodré Arantes" --subtitle "Estagiário · Ouronova" --initials "MA" --url "https://matheussarantes.github.io/Cart-o-digital/" --photo foto.jpg
+node ferramentas/gerar-imagens.js --site . --wallpapers ../fundos-de-tela --name "Matheus Sodré Arantes" --subtitle "Ouronova" --initials "MA" --url "https://matheussarantes.github.io/Cart-o-digital/" --photo foto.jpg
 ```
 
 * `--site`: a pasta do site (aqui, `.`). Recebe `og.png`, `apple-touch-icon.png`, `favicon.svg` e `qr.svg`.
 * `--wallpapers`: pasta para os fundos de tela. Precisa ficar fora do repositório; o script recusa uma pasta dentro do site para os fundos não serem publicados.
-* `--name`, `--subtitle`, `--initials` e `--url`: nome completo, linha "cargo · empresa", iniciais do monograma e endereço que vai no QR.
+* `--name`, `--subtitle`, `--initials` e `--url`: nome completo, linha abaixo do nome (hoje, só a empresa), iniciais do monograma e endereço que vai no QR.
 * `--photo` (opcional): foto quadrada, em JPEG ou PNG, que vira o destaque em círculo do `og.png`. Sem ela, o `og.png` usa o monograma.
 
 Rode de novo sempre que mudar nome, cargo, empresa, endereço, iniciais, foto ou as cores de `index.html`. O script confere se o QR saiu com correção Q e avisa se o `og.png` passar de 300 KB (acima disso o WhatsApp pode não mostrar a prévia) ou se algum texto dos fundos invadir a área do relógio ou dos botões.
 
 O que ele gera:
 
-* `og.png` (1200 x 630 px): papel claro, a foto no selo de anel duplo, o nome, a linha de cargo e o rótulo "Cartão digital". A composição é centralizada, então a foto continua inteira se o WhatsApp mostrar só um quadrado do meio.
+* `og.png` (1200 x 630 px): papel claro, a foto no selo de anel duplo, o nome, a linha da empresa e o rótulo "Cartão digital". A composição é centralizada, então a foto continua inteira se o WhatsApp mostrar só um quadrado do meio.
 * `apple-touch-icon.png` (180 x 180 px, opaco) e `favicon.svg`: o monograma.
 * `qr.svg`: QR do `--url` com correção Q, margem de 4 módulos, módulos #111111 sobre #ffffff.
 * `fundo-de-tela-iphone.png` (1179 x 2556 px) e `fundo-de-tela-android.png` (1080 x 2400 px): fundos escuros para a tela de bloqueio, sem foto. O QR fica num bloco branco com uns 62% da largura, entre 45% e 80% da altura, abaixo do relógio e acima dos botões do sistema; o nome vem em cima, e embaixo a frase "Aponte a câmera e salve meu contato" e o endereço.
@@ -152,7 +155,7 @@ O WhatsApp guarda a prévia de cada link por um tempo. Depois de trocar o `og.pn
 ## Privacidade
 
 * A página tem `noindex, nofollow`: pede para não aparecer em buscadores, então chega a ela quem tem o link ou o QR code. Não há `robots.txt` bloqueando o site, porque isso impediria o WhatsApp de montar a prévia do link.
-* Nada é guardado: sem cookies, sem localStorage, sem analytics e sem servidor próprio. O formulário só monta o texto no navegador; quem envia é o WhatsApp ou o e-mail do visitante, e o que ele digita não passa pelo site.
+* Nada sobre o visitante é guardado: sem cookies, sem analytics e sem servidor próprio. A única coisa salva é a escolha de tema (claro ou escuro), no `localStorage` do próprio celular, e só se a pessoa tocar no botão do canto. O formulário só monta o texto no navegador; quem envia é o WhatsApp ou o e-mail do visitante, e o que ele digita não passa pelo site.
 * Nenhuma requisição externa ao carregar: fontes, ícones, foto e QR code saem do próprio site. Só os links que a pessoa toca (WhatsApp, LinkedIn) levam para fora, e sem informar de onde ela veio (`referrer` desligado).
 * Telefone e e-mail são públicos por escolha: o cartão existe para que liguem e escrevam, então qualquer pessoa com o link vê esses dados e pode salvá-los. O repositório do GitHub Pages também é público. Coloque aqui só dados que podem ser públicos.
 * A Ouronova aparece só como texto. O site não usa logotipo, paleta nem fonte oficiais da empresa; o verde-petróleo do site não é cor da marca.
@@ -172,12 +175,14 @@ Antes de divulgar, teste no celular: o botão "Salvar contato", cada contato de 
 
 ## Comportamentos que valem saber
 
-* Sem JavaScript, os botões de contato continuam funcionando. O formulário envia só a mensagem para o WhatsApp (um aviso pede para incluir o nome nela) e o botão de e-mail e o rodapé ficam escondidos.
+* Sem JavaScript, os botões de contato continuam funcionando. O formulário mostra só o campo de mensagem e envia o texto para o WhatsApp (um aviso pede para incluir o nome nela). Ficam escondidos os campos de nome e empresa, o botão de e-mail, o botão de tema e os botões Compartilhar e QR code do rodapé.
 * O WhatsApp do formulário abre com `window.open(url, '_blank')` seguido de `w.opener = null`, e cai para `location.href` só quando o navegador bloqueia a janela (retorno `null`). É um desvio consciente da forma literal `window.open(url, '_blank', 'noopener')`: com o recurso 'noopener' o retorno é sempre `null`, então não daria para saber se a janela abriu, e o plano B abriria o WhatsApp duas vezes. Pelo mesmo motivo não há temporizadores, que podem abrir o wa.me em dobro quando o navegador abre a aba em segundo plano.
 * Em telas baixas, como a do iPhone SE, o topo encolhe para o WhatsApp caber na primeira tela.
+* O site segue o tema do celular (claro ou escuro). O botão do canto, com sol ou lua, troca o tema; a escolha fica guardada naquele aparelho e vale nas próximas visitas.
+* Um toque duplo rápido em "Enviar pelo WhatsApp" ou "Enviar por e-mail" abre o destino uma vez só.
 * "Compartilhar" usa o menu de compartilhamento do celular. Sem ele, copia o link e avisa "Link copiado"; se nem copiar der, mostra o endereço.
 
 ## Créditos
 
-* Instrument Serif: The Instrument Serif Project Authors, SIL Open Font License 1.1.
+* Plus Jakarta Sans: The Plus Jakarta Sans Project Authors, SIL Open Font License 1.1.
 * Ícones: Tabler Icons, licença MIT.

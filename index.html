@@ -14,27 +14,27 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Cartão digital">
 <meta property="og:title" content="Matheus Sodré Arantes">
-<meta property="og:description" content="Estagiário · Ouronova. Toque para salvar meu contato ou falar comigo.">
+<meta property="og:description" content="Ouronova. Salve meu contato ou fale comigo.">
 <meta property="og:url" content="https://matheussarantes.github.io/Cart-o-digital/">
 <meta property="og:image" content="https://matheussarantes.github.io/Cart-o-digital/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Cartão digital de Matheus Sodré Arantes, Estagiário na Ouronova">
+<meta property="og:image:alt" content="Cartão digital de Matheus Sodré Arantes, da Ouronova">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* Tema escolhido no botão do canto (fica guardado só neste aparelho). Roda antes do CSS para a página não piscar. */
+(function () { try { var t = localStorage.getItem('tema'); if (t === 'claro' || t === 'escuro') document.documentElement.setAttribute('data-tema', t); } catch (e) {} })();
+</script>
+<noscript><style>.so-js{display:none}</style></noscript>
 <style>
-/* Instrument Serif: (c) The Instrument Serif Project Authors, SIL Open Font License 1.1. Subconjunto latin. */
-@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
-/* Reserva local com largura ajustada para a troca de fonte quase não mexer no layout */
-@font-face{font-family:"Serif Reserva";font-style:normal;src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Noto Serif");size-adjust:83%}
-@font-face{font-family:"Serif Reserva";font-style:italic;src:local("Times New Roman Italic"),local("TimesNewRomanPS-ItalicMT"),local("Liberation Serif Italic"),local("Noto Serif Italic");size-adjust:87%}
+/* Plus Jakarta Sans: (c) The Plus Jakarta Sans Project Authors, SIL Open Font License 1.1. Subconjunto latin, pesos 200 a 800. */
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2")}
 
 :root{
-  --papel:#f6f2ea;--mesa:#e6dfd1;--tinta:#1c1a17;--tinta-hover:#36322c;--tinta-2:#4a453e;--tinta-3:#6d675d;
+  --papel:#f6f2ea;--mesa:#e6dfd1;--tinta:#1c1a17;--tinta-hover:#36322c;--tinta-2:#4a453e;--tinta-3:#655f55;
   --fio:rgba(28,26,23,.12);--fio-2:rgba(28,26,23,.2);--borda:#8c8579;--campo:#fffdf9;
   --acento:#1f5c57;--acento-2:#174a46;--sobre-acento:#f7f4ee;--veu:rgba(31,92,87,.08);--veu-2:rgba(31,92,87,.16);
   --erro:#a3341e;--erro-veu:rgba(163,52,30,.12);
@@ -43,14 +43,16 @@
   --superficie:#f8f5ef;--veu-fundo:rgba(24,20,16,.5);
   --sombra-cartao:0 1px 2px rgba(60,44,24,.06),0 22px 44px -22px rgba(60,44,24,.24),0 60px 100px -60px rgba(60,44,24,.32);
   --sombra-botao:0 1px 1px rgba(28,26,23,.12),0 8px 18px -10px rgba(28,26,23,.5);
-  --serif:"Instrument Serif","Serif Reserva",Georgia,serif;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --titulo:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  /* largura do nome em "em" na fonte do título, com folga: define o tamanho que cabe numa linha */
+  --k:11.2;
   --margem:clamp(20px,6.4vw,28px);
   --grao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .08 0 0 0 .2 -.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-tema="claro"]){
     --papel:#1c1a17;--mesa:#121110;--tinta:#f2ede4;--tinta-hover:#fffaf2;--tinta-2:#cdc6b9;--tinta-3:#a49d90;
     --fio:rgba(242,237,228,.12);--fio-2:rgba(242,237,228,.22);--borda:#7d766b;--campo:#23211d;
     --acento:#86c5bc;--acento-2:#a3d6ce;--sobre-acento:#0f1f1d;--veu:rgba(134,197,188,.1);--veu-2:rgba(134,197,188,.2);
@@ -63,6 +65,20 @@
     --grao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .13 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   }
 }
+:root[data-tema="escuro"]{
+    --papel:#1c1a17;--mesa:#121110;--tinta:#f2ede4;--tinta-hover:#fffaf2;--tinta-2:#cdc6b9;--tinta-3:#a49d90;
+    --fio:rgba(242,237,228,.12);--fio-2:rgba(242,237,228,.22);--borda:#7d766b;--campo:#23211d;
+    --acento:#86c5bc;--acento-2:#a3d6ce;--sobre-acento:#0f1f1d;--veu:rgba(134,197,188,.1);--veu-2:rgba(134,197,188,.2);
+    --erro:#f09a84;--erro-veu:rgba(240,154,132,.16);
+    --relevo:0 -1px 0 rgba(0,0,0,.5);
+    --anel:rgba(134,197,188,.75);--anel-2:rgba(134,197,188,.3);
+    --superficie:#26231f;--veu-fundo:rgba(0,0,0,.66);
+    --sombra-cartao:0 0 0 1px rgba(242,237,228,.06),0 30px 80px -30px rgba(0,0,0,.8);
+    --sombra-botao:0 8px 20px -12px rgba(0,0,0,.8);
+    --grao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .13 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+:root[data-tema="claro"]{color-scheme:light}
+:root[data-tema="escuro"]{color-scheme:dark}
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -89,22 +105,28 @@ main{flex:1}
 /* Cabeçalho */
 /* Foto num selo de anel duplo: anel de acento, respiro de papel e um fio colado à foto.
    O círculo esconde os cantos do quadrado; os anéis separam o fundo preto da foto do papel escuro. */
-.avatar{--foto:80px;width:calc(var(--foto) + 10px);height:calc(var(--foto) + 10px);padding:5px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--anel)}
+.avatar{--foto:96px;width:calc(var(--foto) + 10px);height:calc(var(--foto) + 10px);padding:5px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--anel)}
 .avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000;box-shadow:0 0 0 1px var(--anel-2)}
-.nome{font:400 clamp(3rem,.7rem + 11.4vw,3.75rem)/.97 var(--serif);letter-spacing:-.015em;margin-top:30px;text-shadow:var(--relevo)}
-.nome span{display:block}
-.cargo{margin-top:16px;font-size:.9375rem;line-height:1.4;color:var(--tinta-2)}
-.cargo .sep{color:var(--acento);padding:0 .15em}
-.saudacao{margin-top:22px;padding-top:20px;border-top:1px solid var(--fio);font:italic 400 1.3125rem/1.38 var(--serif);color:var(--tinta-2);text-wrap:pretty}
-/* Atalho "se apresente": o preenchimento vertical amplia a área de toque sem mexer na linha */
-.ancora{padding:8px 0;color:inherit;text-decoration:underline;text-decoration-color:var(--acento);text-decoration-thickness:1px;text-underline-offset:.18em;outline-offset:0}
+/* Nome sempre numa linha: o tamanho acompanha a largura do cabeçalho (100cqi) dividida por --k.
+   A primeira declaração é a reserva para navegadores sem unidades de contêiner. */
+header{position:relative;container-type:inline-size}
+.nome{margin-top:24px;font-family:var(--titulo);font-weight:700;line-height:1.15;letter-spacing:-.025em;
+  font-size:max(1.5rem,min(2.5rem,calc((100vw - 2 * var(--margem)) / var(--k))));
+  font-size:max(1.5rem,min(2.5rem,calc(100cqi / var(--k))));text-wrap:balance}
+.cargo{margin-top:6px;font-size:1rem;line-height:1.4;color:var(--tinta-2)}
+/* Botão de tema, no canto do cabeçalho */
+.tema{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;
+  border:1px solid var(--fio-2);background:transparent;color:var(--tinta-2);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background-color .2s,border-color .2s,color .2s}
+.tema .ic{width:1.25rem;height:1.25rem}
+.tema:active{background:var(--veu)}
 
 /* Botões */
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:13px 22px;border-radius:999px;border:1px solid transparent;
-  font-weight:600;font-size:1rem;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font-weight:600;font-size:1rem;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   transition:background-color .2s,border-color .2s,color .2s,transform .15s,box-shadow .2s}
 .btn:active{transform:scale(.985)}
-.btn-salvar{margin-top:30px;min-height:58px;font-size:1.0625rem;background:var(--tinta);color:var(--papel);box-shadow:var(--sombra-botao)}
+.btn-salvar{margin-top:28px;min-height:58px;font-size:1.0625rem;background:var(--tinta);color:var(--papel);box-shadow:var(--sombra-botao)}
 .btn-wa{background:var(--acento);color:var(--sobre-acento)}
 .btn-linha{background:transparent;border-color:var(--borda);color:var(--tinta)}
 
@@ -117,22 +139,20 @@ main{flex:1}
 .item::before{content:"";position:absolute;inset:5px -10px;border-radius:14px;background:var(--veu);opacity:0;transition:opacity .2s}
 .item:active::before{opacity:1}
 .item-ic,.item-txt,.chev{position:relative}
-.item-ic{width:2.75rem;height:2.75rem;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--acento);box-shadow:inset 0 0 0 1px var(--fio-2)}
+.item-ic{width:min(2.75rem,48px);height:min(2.75rem,48px);flex:none;border-radius:50%;display:grid;place-items:center;color:var(--acento);box-shadow:inset 0 0 0 1px var(--fio-2)}
 .item-wa .item-ic{background:var(--acento);color:var(--sobre-acento);box-shadow:none}
+.item-ic .ic{width:min(1.375rem,24px);height:min(1.375rem,24px)}
 .item-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .item-rot{font-weight:600;line-height:1.3}
 .item-val{font-size:.875rem;line-height:1.35;color:var(--tinta-3);overflow-wrap:anywhere}
-.chev{width:1.125rem;height:1.125rem;color:var(--tinta-3);transition:transform .2s,color .2s}
-.item:focus-visible{outline:none}
+.chev{width:min(1.125rem,20px);height:min(1.125rem,20px);color:var(--tinta-3);transition:transform .2s,color .2s}
+.item:focus-visible{outline:2px solid transparent;outline-offset:2px}
 .item:focus-visible::before{opacity:1;box-shadow:inset 0 0 0 2px var(--acento)}
 
 /* Se apresente */
 .apresente{margin-top:56px}
-/* O atalho da saudação para aqui com o sobretítulo "Sua vez" ainda visível */
-#t-apresente{scroll-margin-top:calc(env(safe-area-inset-top) + 24px + 1.75rem)}
-.apresente h2{font:400 2.375rem/1 var(--serif);letter-spacing:-.01em;text-shadow:var(--relevo)}
-.intro{margin-top:12px;font:italic 400 1.1875rem/1.4 var(--serif);color:var(--tinta-2);text-wrap:pretty}
-form{margin-top:24px}
+.apresente h2{font:700 1.75rem/1.15 var(--titulo);letter-spacing:-.02em}
+form{margin-top:20px}
 .campo+.campo{margin-top:18px}
 label{display:flex;align-items:baseline;gap:8px;font-size:.9375rem;font-weight:500;margin-bottom:8px}
 .opc{font-size:.8125rem;font-weight:400;color:var(--tinta-3)}
@@ -140,8 +160,8 @@ input,textarea{display:block;width:100%;min-height:52px;padding:13px 15px;font-s
   -webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:128px;max-height:320px;resize:none;field-sizing:content}
 ::placeholder{color:var(--tinta-3);opacity:1}
-input:focus-visible,textarea:focus-visible{outline:none;border-color:var(--acento);box-shadow:0 0 0 3px var(--veu-2)}
-input[aria-invalid="true"]{border-color:var(--erro);box-shadow:0 0 0 3px var(--erro-veu)}
+input:focus-visible,textarea:focus-visible{outline:2px solid transparent;outline-offset:2px;border-color:var(--acento);box-shadow:0 0 0 1px var(--acento),0 0 0 5px var(--veu-2)}
+input[aria-invalid="true"]{border-color:var(--erro);box-shadow:0 0 0 1px var(--erro),0 0 0 5px var(--erro-veu)}
 /* Preenchimento automático (iOS, Chrome): mantém o papel em vez do amarelo ou azul do navegador */
 input:-webkit-autofill{-webkit-text-fill-color:var(--tinta);caret-color:var(--tinta);box-shadow:0 0 0 100px var(--campo) inset}
 input:-webkit-autofill:focus-visible{box-shadow:0 0 0 100px var(--campo) inset,0 0 0 3px var(--veu-2)}
@@ -158,14 +178,16 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 .rodape-acoes .btn{flex:1 1 10em;width:auto}
 .btn-mini{min-height:50px;padding:10px 14px;font-size:.9375rem;font-weight:500;background:transparent;border-color:var(--borda);color:var(--tinta)}
 .btn-mini .ic{width:1.25rem;height:1.25rem;color:var(--acento)}
-.assina{margin-top:22px;text-align:center;font:italic 400 1rem/1.4 var(--serif);color:var(--tinta-3);overflow-wrap:anywhere}
+.assina{margin-top:22px;text-align:center;font-size:.875rem;line-height:1.4;color:var(--tinta-3);overflow-wrap:anywhere}
 
 /* Aviso flutuante */
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:10;max-width:calc(100vw - 32px);
+.toast{position:fixed;left:16px;right:16px;width:fit-content;margin-inline:auto;bottom:calc(20px + env(safe-area-inset-bottom));z-index:10;max-width:calc(100vw - 32px);
   display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:var(--tinta);color:var(--papel);
   font-size:.9375rem;font-weight:500;line-height:1.35;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);overflow-wrap:anywhere;
-  opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .25s,transform .25s}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:none}
+/* Quando a cópia falha, o aviso mostra o endereço: dá para tocar e selecionar */
+.toast.on:not(.ok){pointer-events:auto;-webkit-user-select:text;user-select:text}
 .toast .ic{width:1.125rem;height:1.125rem;stroke-width:2}
 .toast:not(.ok) .ic{display:none}
 
@@ -175,7 +197,7 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 dialog:not([open]){display:none}
 .dlg[open]{animation:surge .22s ease-out}
 .dlg-corpo{padding:28px 20px 20px;text-align:center}
-.dlg-titulo{font:400 1.875rem/1.05 var(--serif)}
+.dlg-titulo{font:700 1.5rem/1.2 var(--titulo);letter-spacing:-.015em}
 .dlg-sub{margin-top:8px;font-size:.9375rem;color:var(--tinta-2);text-wrap:balance}
 .qr{display:block;width:min(300px,100%);height:auto;margin:22px auto 0;border-radius:14px;box-shadow:0 0 0 1px var(--fio)}
 .dlg-url{margin-top:14px;font-size:.9375rem;font-weight:500;color:var(--tinta);overflow-wrap:anywhere}
@@ -186,16 +208,15 @@ dialog:not([open]){display:none}
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   header>*,main>*{animation:entra .6s cubic-bezier(.2,.7,.2,1) both}
-  .nome{animation-delay:.05s}.cargo{animation-delay:.1s}.saudacao{animation-delay:.15s}
+  .nome{animation-delay:.05s}.cargo{animation-delay:.1s}
   .btn-salvar{animation-delay:.2s}.contatos{animation-delay:.25s}.apresente{animation-delay:.3s}
 }
 
 /* Telas baixas (iPhone SE e parecidos): o topo encolhe para o WhatsApp caber na primeira tela */
 @media (max-width:599px) and (max-height:720px){
   .cartao{padding-top:max(24px,calc(env(safe-area-inset-top) + 12px))}
-  .avatar{--foto:50px}
+  .avatar{--foto:72px}
   .nome{margin-top:16px}
-  .saudacao{margin-top:16px;padding-top:14px}
   .btn-salvar{margin-top:22px}
   .contatos{margin-top:30px}
 }
@@ -215,7 +236,25 @@ dialog:not([open]){display:none}
   .cartao{min-height:0;margin:56px auto;padding:52px 46px 34px;background:var(--grao),var(--papel);border-radius:22px;box-shadow:var(--sombra-cartao)}
 }
 @media (min-width:600px) and (prefers-color-scheme:dark){
-  body{background:var(--grao),radial-gradient(1200px 700px at 50% -10%,rgba(255,255,255,.04),transparent 65%) fixed,var(--mesa)}
+  :root:not([data-tema="claro"]) body{background:var(--grao),radial-gradient(1200px 700px at 50% -10%,rgba(255,255,255,.04),transparent 65%) fixed,var(--mesa)}
+}
+@media (min-width:600px){
+  :root[data-tema="escuro"] body{background:var(--grao),radial-gradient(1200px 700px at 50% -10%,rgba(255,255,255,.04),transparent 65%) fixed,var(--mesa)}
+}
+/* Celular deitado: o QR fica ao lado do texto, sem precisar rolar dentro da janela */
+@media (orientation:landscape) and (max-height:500px){
+  .dlg{width:min(600px,calc(100vw - 32px))}
+  .dlg-corpo{display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center;align-content:center;text-align:left;padding:20px}
+  .qr{grid-row:1 / 5;width:min(300px,calc(100dvh - 72px));margin:0}
+  .dlg-corpo>:not(.qr){grid-column:2}
+  .dlg-titulo{align-self:end}
+}
+@media (min-width:600px) and (max-height:500px){
+  .cartao{margin:16px auto;padding-top:32px}
+}
+@media (max-width:340px){
+  .dlg-corpo{padding-inline:16px}
+  .dlg-url{font-size:.875rem}
 }
 @media (hover:hover){
   .btn-salvar:hover{background:var(--tinta-hover)}
@@ -223,7 +262,7 @@ dialog:not([open]){display:none}
   .btn-linha:hover,.btn-mini:hover{background:var(--veu);border-color:var(--acento)}
   .item:hover::before{opacity:1}
   .item:hover .chev{transform:translateX(3px);color:var(--tinta)}
-  .ancora:hover{text-decoration-thickness:2px}
+  .tema:hover{background:var(--veu);border-color:var(--acento);color:var(--tinta)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -243,17 +282,20 @@ dialog:not([open]){display:none}
   <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M7 17v.01"/><path d="M14 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M7 7v.01"/><path d="M4 15a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1z"/><path d="M17 7v.01"/><path d="M14 14h3"/><path d="M20 14v.01"/><path d="M14 14v3"/><path d="M14 20h3"/><path d="M17 17h3"/><path d="M20 17v3"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
   <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2z"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5l10-10"/></symbol>
 </svg>
 
 <div class="cartao">
   <header>
-    <!-- Foto: foto.jpg, quadrada, 240 x 240 px (3 vezes os 80 px exibidos), JPEG progressivo.
+    <!-- Foto: foto.jpg, quadrada, 288 x 288 px (3 vezes os 96 px exibidos), JPEG progressivo.
          O selo sempre recorta em círculo; para trocar, veja o README. -->
-    <div class="avatar"><img src="foto.jpg" alt="Foto de Matheus Sodré Arantes" width="80" height="80" decoding="async"></div>
-    <h1 class="nome"><span>Matheus Sodré</span> <span>Arantes</span></h1>
-    <p class="cargo">Estagiário <span class="sep">·</span> Ouronova</p>
-    <p class="saudacao">Prazer em te conhecer! Salve meu contato <span class="nw">ou <a class="ancora" href="#t-apresente">se apresente</a></span> aqui embaixo.</p>
+    <div class="avatar"><img src="foto.jpg" alt="Foto de Matheus Sodré Arantes" width="96" height="96" decoding="async"></div>
+    <h1 class="nome">Matheus Sodré Arantes</h1>
+    <p class="cargo">Ouronova</p>
+    <!-- Sem JavaScript o botão fica oculto e o site segue o tema do celular -->
+    <button class="tema" type="button" id="btn-tema" aria-label="Mudar o tema" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-lua"/></svg></button>
   </header>
 
   <main>
@@ -285,19 +327,18 @@ dialog:not([open]){display:none}
     <section class="apresente" aria-labelledby="t-apresente">
       <p class="rotulo">Sua vez</p>
       <h2 id="t-apresente">Se apresente</h2>
-      <p class="intro">Conte quem você é. Assim eu também salvo <span class="nw">o seu</span> contato.</p>
       <!-- Sem JavaScript: o formulário faz GET para https://wa.me/5521976122060 levando só o campo
-           Mensagem (name="text"), que o WhatsApp abre como texto pronto. Nome e empresa não têm name e
-           ficam de fora, por isso o aviso em <noscript> pede o nome dentro da mensagem; o botão de e-mail
+           Mensagem (name="text"), que o WhatsApp abre como texto pronto. Nome e empresa ficam ocultos
+           (classe so-js), por isso o aviso em <noscript> pede o nome dentro da mensagem; o botão de e-mail
            fica oculto até o script carregar. Com JavaScript, o script valida o nome, monta o texto
            completo e abre o WhatsApp ou o e-mail. -->
       <form id="form-apresente" action="https://wa.me/5521976122060" method="get" target="_blank" rel="noopener noreferrer">
-        <div class="campo">
+        <div class="campo so-js">
           <label for="f-nome">Seu nome</label>
           <input id="f-nome" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" maxlength="80" aria-required="true">
           <p class="erro" id="erro-nome" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg>Escreva seu nome para eu saber quem é você.</p>
         </div>
-        <div class="campo">
+        <div class="campo so-js">
           <label for="f-empresa">Empresa <span class="opc">opcional</span></label>
           <input id="f-empresa" type="text" autocomplete="organization" autocapitalize="words" enterkeyhint="next" maxlength="80">
         </div>
@@ -310,7 +351,7 @@ dialog:not([open]){display:none}
           <button class="btn btn-linha" type="button" id="btn-email" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>Enviar por e-mail</button>
         </div>
         <noscript><p class="aviso"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-alerta"/></svg><span>Sem JavaScript, o WhatsApp recebe só a mensagem. Inclua seu nome nela.</span></p></noscript>
-        <p class="aviso"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cadeado"/></svg><span>Nada fica salvo neste site. A mensagem sai do seu WhatsApp ou e-mail direto para mim.</span></p>
+        <p class="aviso"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cadeado"/></svg><span>Sua mensagem não fica salva neste site. Ela sai do seu WhatsApp ou e-mail direto para mim.</span></p>
       </form>
     </section>
   </main>
@@ -320,7 +361,7 @@ dialog:not([open]){display:none}
       <button class="btn btn-mini" type="button" id="btn-compartilhar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-share"/></svg>Compartilhar</button>
       <button class="btn btn-mini" type="button" id="btn-qr" aria-haspopup="dialog"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-qr"/></svg>QR code</button>
     </div>
-    <p class="assina">matheussarantes.github.io<wbr>/Cart-o-digital</p>
+    <p class="assina">matheussarantes<wbr>.github.io<wbr>/Cart-o-digital</p>
 
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ok"/></svg><span id="toast-msg"></span></div>
 
@@ -329,7 +370,7 @@ dialog:not([open]){display:none}
         <h2 class="dlg-titulo" id="dlg-titulo">Aponte a câmera</h2>
         <p class="dlg-sub">O cartão abre direto no celular.</p>
         <img class="qr" src="qr.svg" alt="QR code do cartão digital" width="300" height="300">
-        <p class="dlg-url"><span>https://</span>matheussarantes.github.io<wbr>/Cart-o-digital<span>/</span></p>
+        <p class="dlg-url"><span>https://</span><wbr>matheussarantes<wbr>.github.io<wbr>/Cart-o-digital<span>/</span></p>
         <button class="btn btn-linha" type="button" id="btn-fechar">Fechar</button>
       </div>
     </dialog>
@@ -386,6 +427,15 @@ dialog:not([open]){display:none}
     else { location.href = url; }
   }
 
+  /* Toque duplo rápido não abre o WhatsApp ou o e-mail duas vezes */
+  var ultimoEnvio = 0;
+  function repetido() {
+    var t = Date.now();
+    if (t - ultimoEnvio < 1500) return true;
+    ultimoEnvio = t;
+    return false;
+  }
+
   nome.addEventListener('input', limparErro);
   [nome, empresa].forEach(function (campo, i) {
     campo.addEventListener('keydown', function (ev) {
@@ -395,11 +445,11 @@ dialog:not([open]){display:none}
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var p = preparar();
-    if (p) abrirWhatsApp('https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(p.texto));
+    if (p && !repetido()) abrirWhatsApp('https://wa.me/' + NUMERO + '?text=' + encodeURIComponent(p.texto));
   });
   btnEmail.addEventListener('click', function () {
     var p = preparar();
-    if (p) location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Apresentação: ' + p.nome) + '&body=' + encodeURIComponent(p.texto);
+    if (p && !repetido()) location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Apresentação: ' + p.nome) + '&body=' + encodeURIComponent(p.texto);
   });
   btnEmail.hidden = false;
 
@@ -447,6 +497,39 @@ dialog:not([open]){display:none}
   dlg.addEventListener('pointerdown', function (ev) { toqueFora = ev.target === dlg; });
   dlg.addEventListener('click', function (ev) { if (ev.target === dlg && toqueFora) fechar(); toqueFora = false; });
   dlg.addEventListener('close', function () { btnQr.focus(); });
+
+  /* Tema: segue o celular até a pessoa escolher no botão do canto; a escolha fica guardada só neste aparelho */
+  var raiz = document.documentElement, btnTema = $('btn-tema'), iconeTema = btnTema.querySelector('use');
+  var sistemaEscuro = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var COR_BARRA = { claro: '#f6f2ea', escuro: '#1c1a17' };
+  function temaAtual() {
+    var t = raiz.getAttribute('data-tema');
+    if (t === 'claro' || t === 'escuro') return t;
+    return sistemaEscuro && sistemaEscuro.matches ? 'escuro' : 'claro';
+  }
+  function mostrarTema() {
+    var t = temaAtual(), outro = t === 'escuro' ? 'claro' : 'escuro';
+    iconeTema.setAttribute('href', t === 'escuro' ? '#i-sol' : '#i-lua');
+    btnTema.setAttribute('aria-label', 'Mudar para o tema ' + outro);
+    btnTema.title = 'Tema ' + outro;
+    if (raiz.hasAttribute('data-tema')) {
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', COR_BARRA[t]);
+    }
+  }
+  btnTema.addEventListener('click', function () {
+    var novo = temaAtual() === 'escuro' ? 'claro' : 'escuro';
+    raiz.setAttribute('data-tema', novo);
+    try { localStorage.setItem('tema', novo); } catch (e) { /* sem armazenamento: vale só nesta visita */ }
+    mostrarTema();
+  });
+  if (sistemaEscuro) {
+    var aoMudarSistema = function () { if (!raiz.hasAttribute('data-tema')) mostrarTema(); };
+    if (sistemaEscuro.addEventListener) sistemaEscuro.addEventListener('change', aoMudarSistema);
+    else if (sistemaEscuro.addListener) sistemaEscuro.addListener(aoMudarSistema);
+  }
+  mostrarTema();
+  btnTema.hidden = false;
 
   $('rodape-acoes').hidden = false;
 })();

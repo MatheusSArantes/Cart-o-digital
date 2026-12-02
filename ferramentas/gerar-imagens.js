@@ -10,7 +10,7 @@
  *
  * Exemplo, rodando na raiz do repositório (que é a própria pasta do site):
  *   node ferramentas/gerar-imagens.js --site . --wallpapers ../fundos-de-tela \
- *     --name "Matheus Sodré Arantes" --subtitle "Estagiário · Ouronova" --initials "MA" \
+ *     --name "Matheus Sodré Arantes" --subtitle "Ouronova" --initials "MA" \
  *     --url "https://matheussarantes.github.io/Cart-o-digital/" --photo foto.jpg
  *
  * Na pasta --site:
@@ -47,8 +47,8 @@ const CORES_PADRAO = {
   escuro: { papel: '#1c1a17', tinta: '#f2ede4', 'tinta-2': '#cdc6b9', 'tinta-3': '#a49d90', acento: '#86c5bc',
     'sobre-acento': '#0f1f1d', anel: 'rgba(134,197,188,.75)', 'anel-2': 'rgba(134,197,188,.3)', fio: 'rgba(242,237,228,.12)' },
 };
-const SANS = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-const SERIF = '"Serif do Cartao",Georgia,"Times New Roman",serif';
+const SANS = '"Fonte do Cartao",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+const TITULO = '"Fonte do Cartao",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 
 const OPCOES = { '--site': 'site', '--wallpapers': 'wallpapers', '--name': 'name', '--subtitle': 'subtitle',
   '--initials': 'initials', '--url': 'url', '--photo': 'photo' };
@@ -118,9 +118,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 function lerCores(siteDir) {
   const cores = { claro: { ...CORES_PADRAO.claro }, escuro: { ...CORES_PADRAO.escuro } };
   const html = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8');
-  const estilo = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/i) || [, ''])[1];
+  /* O <style> principal é o que define :root (há outro, curto, dentro de <noscript>) */
+  const estilos = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
+  const estilo = estilos.find((e) => /:root\s*\{/.test(e)) || '';
   const claro = estilo.match(/:root\s*\{([^}]*)\}/);
-  const escuro = estilo.match(/prefers-color-scheme\s*:\s*dark\s*\)\s*\{\s*:root\s*\{([^}]*)\}/);
+  /* Tema escuro do celular: :root ou :root:not([data-tema="claro"]) dentro de prefers-color-scheme: dark */
+  const escuro = estilo.match(/prefers-color-scheme\s*:\s*dark\s*\)\s*\{\s*:root(?::not\([^)]*\))?\s*\{([^}]*)\}/);
   const tokens = (bloco, alvo) => {
     const re = /--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))/g;
     let m;
@@ -138,10 +141,11 @@ function lerFontes(siteDir) {
   try { arquivos = fs.readdirSync(dir).filter((f) => /\.woff2$/i.test(f)).sort(); } catch (e) { /* sem pasta */ }
   const italico = arquivos.find((f) => /italic/i.test(f));
   const normal = arquivos.find((f) => !/italic/i.test(f));
-  if (!normal) console.warn('Aviso: nenhuma fonte .woff2 em fonts/; as imagens usarão Georgia.');
-  const face = (arq, estilo) => arq ? `@font-face{font-family:"Serif do Cartao";font-style:${estilo};font-weight:400;` +
+  if (!normal) console.warn('Aviso: nenhuma fonte .woff2 em fonts/; as imagens usarão a fonte do sistema.');
+  /* Fonte variável: um arquivo cobre os pesos de 200 a 800 */
+  const face = (arq, estilo) => arq ? `@font-face{font-family:"Fonte do Cartao";font-style:${estilo};font-weight:200 800;` +
     `src:url(data:font/woff2;base64,${fs.readFileSync(path.join(dir, arq)).toString('base64')}) format("woff2")}` : '';
-  return face(normal, 'normal') + face(italico || normal, 'italic');
+  return face(normal, 'normal') + (italico ? face(italico, 'italic') : '');
 }
 
 /* QR code com segno: grava qr.svg e devolve a matriz para os fundos de tela.
@@ -179,9 +183,9 @@ function carregarPlaywright() {
 
 /* Roda no navegador: desenha as iniciais na fonte do site e contorna o desenho (marching squares + Douglas-Peucker),
    para o favicon.svg e o ícone terem o monograma como vetor, sem depender de fonte instalada. */
-async function contornarNoNavegador({ texto, familia, espacamentoEm }) {
+async function contornarNoNavegador({ texto, familia, espacamentoEm, peso = 400 }) {
   const T = 640;
-  const fonte = `400 ${T}px ${familia}`;
+  const fonte = `${peso} ${T}px ${familia}`;
   await document.fonts.load(fonte, texto);
   const medidor = document.createElement('canvas').getContext('2d');
   medidor.font = fonte;
@@ -296,7 +300,7 @@ function grao(rgb, alfa, deslocamento) {
    primeiro numa linha e, se não couber, em duas (antes da última palavra ou na quebra mais equilibrada) */
 const SCRIPT_AJUSTE = `
 window.fontesProntas = function () {
-  return Promise.all(['400 40px "Serif do Cartao"', 'italic 400 40px "Serif do Cartao"', '400 40px system-ui', '500 40px system-ui', '600 40px system-ui']
+  return Promise.all(['400 40px "Fonte do Cartao"', '500 40px "Fonte do Cartao"', '600 40px "Fonte do Cartao"', '700 40px "Fonte do Cartao"']
     .map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(function () { return document.fonts.ready; });
 };
 window.imagensProntas = function () {
@@ -336,15 +340,15 @@ body{width:1200px;height:630px;background:${c.papel}}
 .og{position:relative;width:1200px;height:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:${c.tinta};
   background:${c.papel}}
 .og::after{content:"";position:absolute;inset:26px;border:1.5px solid ${c.fio};border-radius:26px}
-.rotulo{font:600 19px/1 ${SANS};letter-spacing:.24em;text-transform:uppercase;color:${c['tinta-3']};padding-left:.24em}
+.rotulo{font:600 22px/1 ${SANS};letter-spacing:.24em;text-transform:uppercase;color:${c['tinta-3']};padding-left:.24em}
 .selo{flex:none;width:250px;height:250px;margin-top:26px;padding:13px;border-radius:50%;box-shadow:inset 0 0 0 2.5px ${c.anel}}
 .selo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000;box-shadow:0 0 0 2.5px ${c['anel-2']}}
 .mono{flex:none;width:104px;height:104px;margin-top:30px;border-radius:50%;
   box-shadow:inset 0 0 0 1.6px ${c.anel},inset 0 0 0 6.5px ${c.papel},inset 0 0 0 8px ${c['anel-2']}}
 .mono svg{display:block;width:104px;height:104px}
-.nome{margin-top:28px;font:400 100px/.96 ${SERIF};letter-spacing:-.015em}
+.nome{margin-top:28px;font:700 100px/1.08 ${TITULO};letter-spacing:-.025em}
 .nome span{display:block;width:max-content;margin:0 auto}
-.sub{margin-top:${foto ? 18 : 24}px;font:400 ${foto ? 40 : 36}px/1.3 ${SANS};color:${c['tinta-2']};letter-spacing:.005em}
+.sub{margin-top:${foto ? 16 : 22}px;font:500 ${foto ? 46 : 42}px/1.3 ${SANS};color:${c['tinta-2']};letter-spacing:.005em}
 .sep{color:${c.acento};padding:0 .12em}`;
   const destaque = foto
     ? `<div class="selo"><img src="${foto.dataUrl}" alt=""></div>`
@@ -394,7 +398,7 @@ function htmlFundo({ fontes, c, nome, url, matriz, larguraPx, alturaPx }) {
 body{width:${W}px;height:${H}px;background:${c.papel}}
 .fundo{position:relative;width:${W}px;height:${H}px;color:${c.tinta};text-align:center;
   background:${grao([1, 0.95, 0.88], 0.1, -0.05)},radial-gradient(70% 42% at 50% 60%,rgba(255,255,255,.05),transparent 70%),${c.papel}}
-.nome{position:absolute;left:0;right:0;bottom:${H - topo + 26}px;font:400 34px/1 ${SERIF};letter-spacing:-.01em}
+.nome{position:absolute;left:0;right:0;bottom:${H - topo + 26}px;font:700 30px/1.1 ${TITULO};letter-spacing:-.025em}
 .nome span{display:block;width:max-content;margin:0 auto}
 .nome span+span{margin-top:.04em}
 .qr{position:absolute;left:${esquerda}px;top:${topo}px;width:${lado}px;height:${lado}px;border-radius:${raio}px;background:#fff;overflow:hidden;
@@ -402,12 +406,12 @@ body{width:${W}px;height:${H}px;background:${c.papel}}
 .qr svg{display:block;width:${lado}px;height:${lado}px}
 .anel{position:absolute;left:${esquerda - 9}px;top:${topo - 9}px;width:${lado + 18}px;height:${lado + 18}px;border-radius:${raio + 9}px;
   border:1px solid ${c['anel-2']}}
-.frase{position:absolute;left:0;right:0;top:${topo + lado + 30}px;font:italic 400 19.5px/1.3 ${SERIF};color:${c['tinta-2']}}
+.frase{position:absolute;left:0;right:0;top:${topo + lado + 30}px;font:500 17px/1.3 ${SANS};color:${c['tinta-2']}}
 .url{position:absolute;left:0;right:0;top:${topo + lado + 64}px;font:500 11.5px/1.3 ${SANS};letter-spacing:.08em;color:${c['tinta-3']}}`;
   const corpo = `<div class="fundo"><h1 class="nome"></h1><div class="anel"></div>
 <div class="qr"><svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n}" height="${n}" fill="#ffffff"/><path fill="#111111" d="${d}"/></svg></div>
 <p class="frase">${esc(FRASE_FUNDO)}</p><p class="url">${esc(exibicao)}</p></div>`;
-  const ajuste = { umaLinha: [34, 26], duasLinhas: [30, 22], maxL: Math.round(W * 0.84) };
+  const ajuste = { umaLinha: [30, 22], duasLinhas: [26, 20], maxL: Math.round(W * 0.84) };
   const script = SCRIPT_AJUSTE + `fontesProntas().then(function () {` +
     `var el = document.querySelector('.nome'); window.__nome = ajustarNome(el, ${JSON.stringify(nome)}, ${JSON.stringify(ajuste)});` +
     `window.__topoTexto = el.getBoundingClientRect().top / ${H}; window.__baseTexto = document.querySelector('.url').getBoundingClientRect().bottom / ${H};` +
@@ -429,7 +433,7 @@ async function fotografar(navegador, { html, largura, altura, escala = 1, saida 
   await pag.setContent(html, { waitUntil: 'load' });
   await pag.waitForFunction(() => window.__pronto === true, null, { timeout: 20000 });
   const info = await pag.evaluate(() => ({
-    serif: document.fonts.check('400 40px "Serif do Cartao"'),
+    fonte: document.fonts.check('700 40px "Fonte do Cartao"'),
     nome: window.__nome, foto: window.__foto, cabe: window.__cabe,
     topoTexto: window.__topoTexto, baseTexto: window.__baseTexto,
   }));
@@ -452,12 +456,12 @@ async function principal() {
   try {
     /* Monograma em vetor, contornado da fonte do site */
     const pag = await navegador.newPage();
-    await pag.setContent(pagina(fontes, '', '<p style="font-family:' + SERIF.replace(/"/g, '&quot;') + '">' + esc(a.initials) + '</p>'));
-    const contornos = await pag.evaluate(contornarNoNavegador, { texto: a.initials, familia: SERIF, espacamentoEm: 0.04 });
-    const fonteOk = await pag.evaluate(() => document.fonts.check('400 40px "Serif do Cartao"'));
+    await pag.setContent(pagina(fontes, '', '<p style="font-family:' + TITULO.replace(/"/g, '&quot;') + '">' + esc(a.initials) + '</p>'));
+    const contornos = await pag.evaluate(contornarNoNavegador, { texto: a.initials, familia: TITULO, espacamentoEm: 0.02, peso: 700 });
+    const fonteOk = await pag.evaluate(() => document.fonts.check('700 40px "Fonte do Cartao"'));
     await pag.close();
     if (!contornos.length) falhar('não foi possível desenhar as iniciais');
-    if (!fonteOk) console.warn('Aviso: a fonte serifada do site não carregou; o monograma usou Georgia.');
+    if (!fonteOk) console.warn('Aviso: a fonte do site não carregou; o monograma usou a fonte do sistema.');
 
     fs.writeFileSync(path.join(a.site, 'favicon.svg'), htmlFavicon(cores, caminho(contornos, { maxL: 49, maxA: 30, cx: 32, cy: 32 })));
 
