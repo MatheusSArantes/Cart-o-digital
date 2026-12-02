@@ -62,10 +62,10 @@ Depois, gere de novo o `og.png` e os fundos de tela, que mostram o nome (e tamb�
 
 ### Telefone
 
-* WhatsApp em "Fale comigo": `https://wa.me/5521976122060?text=...` (código do país, DDD e número, só dígitos, sem o +);
+* WhatsApp em "Fale comigo": `https://wa.me/552176122060?text=...` (código do país, DDD e número, só dígitos, sem o +). Atenção: o WhatsApp usa o número sem o 9 da frente, porque a conta está cadastrada assim (é comum em números antigos); se um dia o WhatsApp disser que o número não usa o app, teste com e sem o 9;
 * Ligar: `tel:+5521976122060` e o texto visível, dividido em `<span class="nw">+55 (21)</span>` e `<span class="nw">97612-2060</span>` para o número só quebrar depois do DDD;
-* formulário "Se apresente": `action="https://wa.me/5521976122060"` e o comentário logo acima dele;
-* a constante `NUMERO` no script;
+* formulário "Se apresente": `action="https://wa.me/552176122060"` e o comentário logo acima dele;
+* a constante `WHATSAPP` no script (também sem o 9);
 * `contato.vcf`: `TEL;TYPE=CELL,VOICE:+5521976122060`.
 
 ### E-mail
@@ -185,8 +185,8 @@ Antes de divulgar, teste no celular: o botão "Salvar contato", cada contato de 
 * Sem JavaScript, os botões de contato continuam funcionando. O formulário mostra só o campo de mensagem e envia o texto para o WhatsApp (um aviso pede para incluir o nome nela). Ficam escondidos os campos de nome e empresa, o botão de e-mail, o botão de tema e os botões Compartilhar e QR code do rodapé.
 * O WhatsApp do formulário abre com `window.open(url, '_blank')` seguido de `w.opener = null`, e cai para `location.href` só quando o navegador bloqueia a janela (retorno `null`). É um desvio consciente da forma literal `window.open(url, '_blank', 'noopener')`: com o recurso 'noopener' o retorno é sempre `null`, então não daria para saber se a janela abriu, e o plano B abriria o WhatsApp duas vezes. Pelo mesmo motivo não há temporizadores, que podem abrir o wa.me em dobro quando o navegador abre a aba em segundo plano.
 * Em telas baixas, como a do iPhone SE, o topo encolhe para o WhatsApp caber na primeira tela.
-* O site segue o tema do celular (claro ou escuro). O botão do canto, com sol ou lua, troca o tema, e a logo muda junto (colorida no claro, negativa no escuro); a escolha fica guardada naquele aparelho e vale nas próximas visitas.
-* Ao rolar a página, quando o nome sai da tela, aparece no topo uma barra fixa no estilo da Ouronova: fundo preto da marca, foto pequena, nome e a logo negativa (letras brancas e quadrado vermelho), nos dois temas. Um toque nela volta ao início. Ela é só visual (`aria-hidden`) e não aparece sem JavaScript.
+* O site segue o tema do celular (claro ou escuro). O botão pequeno do canto, com sol ou lua, troca o tema (uma cópia dele fica na barra fixa do topo e acompanha a rolagem), e a logo muda junto (colorida no claro, negativa no escuro); a escolha fica guardada naquele aparelho e vale nas próximas visitas.
+* Ao rolar a página, quando o nome sai da tela, aparece no topo uma barra fixa no estilo da Ouronova: fundo preto da marca, foto pequena, nome e a logo negativa (letras brancas e quadrado vermelho), nos dois temas. Um toque nela volta ao início, e o botão de tema dela funciona como o do cabeçalho. Foto, nome e logo da barra são só visuais; ela não aparece sem JavaScript.
 * Tocar na foto abre a foto inteira ampliada, com fundo escuro. Fecha pelo X no canto superior direito, tocando fora da foto ou com Esc. Sem JavaScript, o toque abre o arquivo `foto-grande.jpg`.
 * Um toque duplo rápido em "Enviar pelo WhatsApp" ou "Enviar por e-mail" abre o destino uma vez só.
 * "Compartilhar" usa o menu de compartilhamento do celular. Sem ele, copia o link e avisa "Link copiado"; se nem copiar der, mostra o endereço.
