@@ -209,7 +209,7 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
    Aparece quando o nome sai da tela; um toque nela volta ao início, e o botão de tema acompanha. */
 .barra{position:fixed;top:0;left:0;right:0;z-index:20;background:#0d0d0d;color:#fff;cursor:pointer;
   padding:env(safe-area-inset-top) max(var(--margem),env(safe-area-inset-right)) 0 max(var(--margem),env(safe-area-inset-left));
-  box-shadow:0 1px 0 rgba(255,255,255,.08),0 12px 30px -14px rgba(0,0,0,.55);
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.55);
   transform:translateY(-100%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s .3s}
 .barra.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.7,.2,1),visibility 0s}
 .barra-corpo{max-width:404px;height:56px;margin:0 auto;display:flex;align-items:center;gap:12px}
@@ -224,6 +224,12 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 .barra-tema:active{background:rgba(255,255,255,.18)}
 .barra :focus-visible{outline-color:#fff}
 @media (max-width:359px){.barra-foto{display:none}}
+/* Faixa fina com as cores da paleta da Ouronova (cinza, vermelho, azul-marinho e verde-água): se preenche
+   conforme a página rola (--progresso, de 0 a 1, vem do script) */
+.barra::before,.barra::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none}
+.barra::before{background:rgba(255,255,255,.08)}
+.barra::after{background:linear-gradient(90deg,#c8cdd2 0 25%,#ff0046 25% 50%,#000066 50% 75%,#00ffc6 75% 100%);
+  clip-path:inset(0 calc((1 - var(--progresso, 0)) * 100%) 0 0)}
 @media (min-width:600px){.barra-corpo{max-width:368px}}
 
 /* QR code */
@@ -572,12 +578,26 @@ dialog:not([open]){display:none}
   dlg.addEventListener('click', function (ev) { if (ev.target === dlg && toqueFora) fechar(); toqueFora = false; });
   dlg.addEventListener('close', function () { btnQr.focus(); });
 
-  /* Barra fixa: aparece quando o nome sai da tela; um toque nela volta ao início */
+  /* Barra fixa: aparece quando o nome sai da tela; a faixa com as cores da marca se preenche conforme a
+     página rola; um toque nela volta ao início */
   var barra = $('barra');
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (itens) {
       barra.classList.toggle('on', !itens[0].isIntersecting && itens[0].boundingClientRect.top < 0);
+      atualizarCorNavegador();
     }).observe(document.querySelector('.nome'));
+    var faixaAgendada = false;
+    var atualizarFaixa = function () {
+      faixaAgendada = false;
+      var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      var y = Math.min(max, Math.max(0, window.scrollY)); /* ignora o efeito elástico do iPhone nas pontas */
+      barra.style.setProperty('--progresso', max > 0 ? (y / max).toFixed(4) : '1');
+    };
+    window.addEventListener('scroll', function () {
+      if (!faixaAgendada) { faixaAgendada = true; requestAnimationFrame(atualizarFaixa); }
+    }, { passive: true });
+    window.addEventListener('resize', atualizarFaixa);
+    atualizarFaixa();
     barra.addEventListener('click', function (ev) {
       if (ev.target.closest('.barra-tema')) return;
       var suave = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -618,9 +638,16 @@ dialog:not([open]){display:none}
       b.setAttribute('aria-label', 'Mudar para o tema ' + outro);
       b.title = 'Tema ' + outro;
     });
-    if (raiz.hasAttribute('data-tema')) {
-      var metas = document.querySelectorAll('meta[name="theme-color"]');
-      for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', COR_BARRA[t]);
+    atualizarCorNavegador();
+  }
+  /* Cor da barra do navegador (Android): preta enquanto a barra fixa aparece; fora dela, a cor do tema */
+  var metasCor = document.querySelectorAll('meta[name="theme-color"]');
+  var corOriginal = Array.prototype.map.call(metasCor, function (m) { return m.getAttribute('content'); });
+  function atualizarCorNavegador() {
+    if (!metasCor) return;
+    var visivel = barra.classList.contains('on'), manual = raiz.getAttribute('data-tema');
+    for (var i = 0; i < metasCor.length; i++) {
+      metasCor[i].setAttribute('content', visivel ? '#0d0d0d' : (manual ? COR_BARRA[manual] : corOriginal[i]));
     }
   }
   function trocarTema() {
