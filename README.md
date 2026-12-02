@@ -15,6 +15,7 @@ Hospedagem no GitHub Pages, só com arquivos estáticos: não há framework, dep
 * `index.html`: a página inteira, com CSS e JavaScript embutidos.
 * `contato.vcf`: o contato no formato vCard 3.0, com foto. É o que o botão "Salvar contato" abre.
 * `foto.jpg`: a foto do topo, 288 x 288 px (3 vezes os 96 px exibidos), JPEG progressivo.
+* `foto-grande.jpg`: a foto inteira, sem o recorte redondo (960 x 1280 px), que abre ampliada quando alguém toca na foto. Só é baixada nessa hora.
 * `logo-ouronova.png` e `logo-ouronova-negativo.png`: logo da Ouronova ao lado da foto, colorida no tema claro e negativa no escuro (444 x 85 px, 3 vezes os 148 px exibidos).
 * `favicon.svg`: ícone da aba com o monograma MA; troca de cor quando o navegador está no tema escuro.
 * `apple-touch-icon.png`: ícone de 180 x 180 px usado quando alguém adiciona a página à tela de início do iPhone.
@@ -80,7 +81,7 @@ Depois, gere de novo o `og.png` e os fundos de tela, que mostram o nome (e tamb�
 
 ### Frase do rodapé
 
-* `index.html`: `<p class="assina">`, no fim da página (hoje, "É um prazer conhecer você.").
+* `index.html`: `<p class="assina">`, no fim da página (hoje, "É um prazer conhecer você").
 
 ### Endereço do site
 
@@ -97,7 +98,7 @@ Depois, gere de novo o `og.png` e os fundos de tela, que mostram o nome (e tamb�
 
 ## Trocar a foto
 
-A foto aparece em três lugares: `foto.jpg` (o site), a linha `PHOTO` do `contato.vcf` (a agenda de quem salva o contato) e o `og.png` (a prévia do link).
+A foto aparece em quatro lugares: `foto.jpg` (o site), `foto-grande.jpg` (a foto ampliada), a linha `PHOTO` do `contato.vcf` (a agenda de quem salva o contato) e o `og.png` (a prévia do link).
 
 1. Comece com uma foto quadrada, com o rosto no centro. O site sempre mostra a foto recortada em círculo, então os cantos não aparecem. Guarde o original fora do repositório.
 2. Na raiz do repositório, rode o comando abaixo trocando `minha-foto.jpg` pelo caminho da foto. Ele precisa de Python 3 com Pillow (`pip install pillow`) e funciona no Terminal do macOS, no Linux e no Git Bash do Windows. No Windows, se `python3` não existir, troque por `py -3` (ou `python`).
@@ -107,6 +108,7 @@ A foto aparece em três lugares: `foto.jpg` (o site), a linha `PHOTO` do `contat
    import base64, io, re, sys
    from PIL import Image, ImageOps
    im = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert("RGB")
+   g = im.copy(); g.thumbnail((1280, 1280)); g.save("foto-grande.jpg", quality=78, optimize=True, progressive=True)
    lado = min(im.size)
    im = im.crop(((im.width - lado) // 2, (im.height - lado) // 2, (im.width + lado) // 2, (im.height + lado) // 2))
    im.resize((288, 288), Image.LANCZOS).save("foto.jpg", quality=84, optimize=True, progressive=True)
@@ -120,7 +122,7 @@ A foto aparece em três lugares: `foto.jpg` (o site), a linha `PHOTO` do `contat
    ' minha-foto.jpg
    ```
 
-   Ele grava `foto.jpg` (288 x 288 px, JPEG progressivo) e troca só a linha `PHOTO` do `contato.vcf` (320 x 320 px em base64, já dividida em linhas de 75 bytes com CRLF). Se a foto não for quadrada, ele corta o centro.
+   Ele grava `foto-grande.jpg` (a foto inteira, com até 1280 px no lado maior; depois ajuste `width` e `height` do `<img id="foto-grande">` em `index.html` para as medidas novas), `foto.jpg` (288 x 288 px, JPEG progressivo) e troca só a linha `PHOTO` do `contato.vcf` (320 x 320 px em base64, já dividida em linhas de 75 bytes com CRLF). Se a foto não for quadrada, ele corta o centro.
 3. Gere de novo o `og.png` com a foto nova (próxima seção), passando `--photo` com a foto original ou com a própria `foto.jpg`.
 
 ## Imagens e fundos de tela
@@ -184,6 +186,7 @@ Antes de divulgar, teste no celular: o botão "Salvar contato", cada contato de 
 * O WhatsApp do formulário abre com `window.open(url, '_blank')` seguido de `w.opener = null`, e cai para `location.href` só quando o navegador bloqueia a janela (retorno `null`). É um desvio consciente da forma literal `window.open(url, '_blank', 'noopener')`: com o recurso 'noopener' o retorno é sempre `null`, então não daria para saber se a janela abriu, e o plano B abriria o WhatsApp duas vezes. Pelo mesmo motivo não há temporizadores, que podem abrir o wa.me em dobro quando o navegador abre a aba em segundo plano.
 * Em telas baixas, como a do iPhone SE, o topo encolhe para o WhatsApp caber na primeira tela.
 * O site segue o tema do celular (claro ou escuro). O botão do canto, com sol ou lua, troca o tema, e a logo muda junto (colorida no claro, negativa no escuro); a escolha fica guardada naquele aparelho e vale nas próximas visitas.
+* Tocar na foto abre a foto inteira ampliada, com fundo escuro. Fecha pelo X no canto superior direito, tocando fora da foto ou com Esc. Sem JavaScript, o toque abre o arquivo `foto-grande.jpg`.
 * Um toque duplo rápido em "Enviar pelo WhatsApp" ou "Enviar por e-mail" abre o destino uma vez só.
 * "Compartilhar" usa o menu de compartilhamento do celular. Sem ele, copia o link e avisa "Link copiado"; se nem copiar der, mostra o endereço.
 

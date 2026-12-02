@@ -83,7 +83,7 @@
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html:has(.dlg[open]){overflow:hidden}
+html:has(dialog[open]){overflow:hidden}
 body{margin:0;background:var(--grao),var(--papel);color:var(--tinta);font:400 1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 h1,h2,p{margin:0}
 a{color:inherit}
@@ -105,7 +105,9 @@ main{flex:1}
 /* Cabeçalho */
 /* Foto num selo de anel duplo: anel de acento, respiro de papel e um fio colado à foto.
    O círculo esconde os cantos do quadrado; os anéis separam o fundo preto da foto do papel escuro. */
-.avatar{--foto:96px;width:calc(var(--foto) + 10px);height:calc(var(--foto) + 10px);padding:5px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--anel)}
+.avatar{--foto:96px;flex:none;display:block;width:calc(var(--foto) + 10px);height:calc(var(--foto) + 10px);padding:5px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--anel);
+  cursor:zoom-in;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.avatar:active{transform:scale(.97)}
 .avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#000;box-shadow:0 0 0 1px var(--anel-2)}
 /* Nome sempre numa linha: o tamanho acompanha a largura do cabeçalho (100cqi) dividida por --k.
    A primeira declaração é a reserva para navegadores sem unidades de contêiner. */
@@ -214,6 +216,18 @@ dialog:not([open]){display:none}
 .dlg-url{margin-top:14px;font-size:.9375rem;font-weight:500;color:var(--tinta);overflow-wrap:anywhere}
 .dlg-url span{font-weight:400;color:var(--tinta-3)}
 .dlg .btn{margin-top:22px}
+/* Foto ampliada: tela cheia, fundo escuro nos dois temas, X no canto superior direito */
+.dlg-foto{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden}
+.dlg-foto::backdrop{background:rgba(8,8,8,.92)}
+.dlg-foto[open]{display:block;animation:surge .22s ease-out}
+.foto-palco{width:100%;height:100%;display:grid;place-items:center;padding:max(76px,calc(env(safe-area-inset-top) + 68px)) 16px max(24px,calc(env(safe-area-inset-bottom) + 16px))}
+.foto-palco img{display:block;width:auto;height:auto;max-width:min(100%,560px);max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px);border-radius:18px;background:#000;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.fechar-foto{position:fixed;top:max(16px,calc(env(safe-area-inset-top) + 12px));right:max(16px,calc(env(safe-area-inset-right) + 12px));display:grid;place-items:center;
+  width:48px;height:48px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .2s}
+.fechar-foto .ic{width:1.5rem;height:1.5rem;stroke-width:2}
+.fechar-foto:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.fechar-foto:active{background:rgba(255,255,255,.24)}
 @keyframes surge{from{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes entra{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:no-preference){
@@ -274,6 +288,7 @@ dialog:not([open]){display:none}
   .item:hover::before{opacity:1}
   .item:hover .chev{transform:translateX(3px);color:var(--tinta)}
   .tema:hover{background:var(--veu);border-color:var(--acento);color:var(--tinta)}
+  .fechar-foto:hover{background:rgba(255,255,255,.22)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -295,6 +310,7 @@ dialog:not([open]){display:none}
   <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2z"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></symbol>
   <symbol id="i-lua" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/></symbol>
   <symbol id="i-sol" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12l5 5l10-10"/></symbol>
 </svg>
 
@@ -303,7 +319,8 @@ dialog:not([open]){display:none}
     <!-- Foto: foto.jpg, quadrada, 288 x 288 px (3 vezes os 96 px exibidos), JPEG progressivo.
          O selo sempre recorta em círculo; para trocar, veja o README. -->
     <div class="topo">
-      <div class="avatar"><img src="foto.jpg" alt="Foto de Matheus Sodré Arantes" width="96" height="96" decoding="async"></div>
+      <!-- Tocar na foto abre a foto inteira ampliada; sem JavaScript, o link abre o arquivo da foto -->
+      <a class="avatar" id="link-foto" href="foto-grande.jpg" aria-label="Ampliar a foto de Matheus Sodré Arantes" aria-haspopup="dialog"><img src="foto.jpg" alt="Foto de Matheus Sodré Arantes" width="96" height="96" decoding="async"></a>
       <!-- Logo da Ouronova (assinatura principal sem tagline, do guia de identidade visual):
            versão colorida no tema claro e negativa no escuro. Não alterar cores nem proporções. -->
       <span class="logo"><img class="logo-claro" src="logo-ouronova.png" alt="Ouronova" width="148" height="28" decoding="async"><img class="logo-escuro" src="logo-ouronova-negativo.png" alt="Ouronova" width="148" height="28" decoding="async"></span>
@@ -376,7 +393,7 @@ dialog:not([open]){display:none}
       <button class="btn btn-mini" type="button" id="btn-compartilhar"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-share"/></svg>Compartilhar</button>
       <button class="btn btn-mini" type="button" id="btn-qr" aria-haspopup="dialog"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-qr"/></svg>QR code</button>
     </div>
-    <p class="assina">É um prazer conhecer você.</p>
+    <p class="assina">É um prazer conhecer você</p>
 
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ok"/></svg><span id="toast-msg"></span></div>
 
@@ -388,6 +405,13 @@ dialog:not([open]){display:none}
         <p class="dlg-url"><span>https://</span><wbr>matheussarantes<wbr>.github.io<wbr>/Cart-o-digital<span>/</span></p>
         <button class="btn btn-linha" type="button" id="btn-fechar">Fechar</button>
       </div>
+    </dialog>
+
+    <dialog class="dlg-foto" id="dlg-foto" aria-label="Foto de Matheus Sodré Arantes">
+      <div class="foto-palco" id="foto-palco">
+        <img id="foto-grande" src="foto-grande.jpg" loading="lazy" decoding="async" alt="Foto de Matheus Sodré Arantes" width="960" height="1280">
+      </div>
+      <button class="fechar-foto" type="button" id="btn-fechar-foto" aria-label="Fechar a foto"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
     </dialog>
   </footer>
 </div>
@@ -512,6 +536,23 @@ dialog:not([open]){display:none}
   dlg.addEventListener('pointerdown', function (ev) { toqueFora = ev.target === dlg; });
   dlg.addEventListener('click', function (ev) { if (ev.target === dlg && toqueFora) fechar(); toqueFora = false; });
   dlg.addEventListener('close', function () { btnQr.focus(); });
+
+  /* Foto ampliada: o X, o Esc ou um toque fora da foto fecham */
+  var linkFoto = $('link-foto'), dlgFoto = $('dlg-foto'), palco = $('foto-palco'), toqueForaFoto = false;
+  if (typeof dlgFoto.showModal === 'function') {
+    linkFoto.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      dlgFoto.showModal();
+    });
+    $('btn-fechar-foto').addEventListener('click', function () { dlgFoto.close(); });
+    dlgFoto.addEventListener('pointerdown', function (ev) { toqueForaFoto = ev.target === dlgFoto || ev.target === palco; });
+    dlgFoto.addEventListener('click', function (ev) {
+      if (toqueForaFoto && (ev.target === dlgFoto || ev.target === palco)) dlgFoto.close();
+      toqueForaFoto = false;
+    });
+    dlgFoto.addEventListener('close', function () { linkFoto.focus(); });
+  }
+  /* Sem suporte a <dialog>, o link segue normal e abre o arquivo da foto */
 
   /* Tema: segue o celular até a pessoa escolher no botão do canto; a escolha fica guardada só neste aparelho */
   var raiz = document.documentElement, btnTema = $('btn-tema'), iconeTema = btnTema.querySelector('use');
