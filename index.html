@@ -757,12 +757,15 @@ dialog:not([open]){display:none}
   /* Curtidas: o total fica no Abacus (serviço gratuito de contagem, sem cadastro). A curtida de cada pessoa
      fica marcada só no aparelho dela, para não contar duas vezes. Se o serviço falhar, o coração funciona mesmo assim. */
   var CONTADOR = 'https://abacus.jasoncameron.dev', CHAVE = 'matheussarantes-cartao/curtidas';
+  /* O número mostrado é o total do contador mais esta partida (o cartão começou em 16 com a primeira curtida) */
+  var CURTIDAS_DE_PARTIDA = 15;
   var blocoCurtir = $('curtir'), btnCurtir = $('btn-curtir'), curtidasEl = $('curtidas'), total = null, curtiu = false;
   try { curtiu = localStorage.getItem('curtiu') === '1'; } catch (e) { /* sem armazenamento */ }
   var formato = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat('pt-BR', { notation: 'compact' }) : null;
   function mostrarCurtidas(animar) {
     btnCurtir.setAttribute('aria-pressed', curtiu ? 'true' : 'false');
-    var texto = !total ? '' : (formato ? formato.format(total) : String(total)); /* zero ou sem resposta: só o coração */
+    var mostrado = total === null ? 0 : total + CURTIDAS_DE_PARTIDA;
+    var texto = !mostrado ? '' : (formato ? formato.format(mostrado) : String(mostrado)); /* sem resposta do contador: só o coração */
     if (curtidasEl.textContent !== texto) {
       curtidasEl.textContent = '';
       if (texto) { var s = document.createElement('span'); s.textContent = texto; curtidasEl.appendChild(s); }
@@ -770,7 +773,7 @@ dialog:not([open]){display:none}
       if (animar) { void curtidasEl.offsetWidth; curtidasEl.classList.add('sobe'); }
     }
     btnCurtir.setAttribute('aria-label', (curtiu ? 'Você curtiu o cartão' : 'Curtir o cartão') +
-      (total === null ? '' : ' (' + total + (total === 1 ? ' curtida' : ' curtidas') + ')'));
+      (!mostrado ? '' : ' (' + mostrado + (mostrado === 1 ? ' curtida' : ' curtidas') + ')'));
   }
   function pedirContador(acao) {
     return fetch(CONTADOR + '/' + acao + '/' + CHAVE, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
