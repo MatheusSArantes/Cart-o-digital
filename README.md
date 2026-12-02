@@ -15,6 +15,7 @@ Hospedagem no GitHub Pages, só com arquivos estáticos: não há framework, dep
 * `index.html`: a página inteira, com CSS e JavaScript embutidos.
 * `contato.vcf`: o contato no formato vCard 3.0, com foto. É o que o botão "Salvar contato" abre.
 * `foto.jpg`: a foto do topo, 288 x 288 px (3 vezes os 96 px exibidos), JPEG progressivo.
+* `on-it.svg`: a assinatura reduzida "on it." da Ouronova, em vetor (traçada a partir do guia de identidade visual), mostrada na tela de abertura.
 * `foto-grande.jpg`: a foto inteira, sem o recorte redondo (960 x 1280 px), que abre ampliada quando alguém toca na foto. Só é baixada nessa hora.
 * `logo-ouronova.png` e `logo-ouronova-negativo.png`: logo da Ouronova ao lado da foto, colorida no tema claro e negativa no escuro (444 x 85 px, 3 vezes os 148 px exibidos).
 * `favicon.svg`: ícone da aba com o monograma MA; troca de cor quando o navegador está no tema escuro.
@@ -162,8 +163,8 @@ O WhatsApp guarda a prévia de cada link por um tempo. Depois de trocar o `og.pn
 ## Privacidade
 
 * A página tem `noindex, nofollow`: pede para não aparecer em buscadores, então chega a ela quem tem o link ou o QR code. Não há `robots.txt` bloqueando o site, porque isso impediria o WhatsApp de montar a prévia do link.
-* Nada sobre o visitante é guardado: sem cookies, sem analytics e sem servidor próprio. A única coisa salva é a escolha de tema (claro ou escuro), no `localStorage` do próprio celular, e só se a pessoa tocar no botão do canto. O formulário só monta o texto no navegador; quem envia é o WhatsApp ou o e-mail do visitante, e o que ele digita não passa pelo site.
-* Nenhuma requisição externa ao carregar: fontes, ícones, foto e QR code saem do próprio site. Só os links que a pessoa toca (WhatsApp, LinkedIn) levam para fora, e sem informar de onde ela veio (`referrer` desligado).
+* Nada sobre o visitante é guardado num servidor próprio: sem cookies e sem analytics. No próprio celular ficam só a escolha de tema (`localStorage`, se a pessoa tocar no botão do canto), a marca de que já curtiu (`localStorage`) e a marca de que a abertura já apareceu naquela aba (`sessionStorage`). O formulário só monta o texto no navegador; quem envia é o WhatsApp ou o e-mail do visitante, e o que ele digita não passa pelo site.
+* Ao abrir, nenhuma requisição externa: fontes, ícones, fotos e QR code saem do próprio site. A única exceção é o contador de curtidas: quando a pessoa chega ao fim da página, o site consulta o total no Abacus (abacus.jasoncameron.dev), e ao curtir envia +1. Nenhum nome nem dado do formulário vai junto; o serviço só vê o que qualquer acesso a um site mostra, como o IP. Os links que a pessoa toca (WhatsApp, LinkedIn) levam para fora sem informar de onde ela veio (`referrer` desligado).
 * Telefone e e-mail são públicos por escolha: o cartão existe para que liguem e escrevam, então qualquer pessoa com o link vê esses dados e pode salvá-los. O repositório do GitHub Pages também é público. Coloque aqui só dados que podem ser públicos.
 * A logo da Ouronova segue o guia de identidade visual da empresa (versões oficiais, sem alterar cores nem proporções). As demais cores e a fonte do site não são da marca; o verde-petróleo não é cor da Ouronova.
 
@@ -188,6 +189,8 @@ Antes de divulgar, teste no celular: o botão "Salvar contato", cada contato de 
 * O site segue o tema do celular (claro ou escuro). O botão pequeno do canto, com sol ou lua, troca o tema (uma cópia dele fica na barra fixa do topo e acompanha a rolagem), e a logo muda junto (colorida no claro, negativa no escuro); a escolha fica guardada naquele aparelho e vale nas próximas visitas.
 * Ao rolar a página, quando o nome sai da tela, aparece no topo uma barra fixa no estilo da Ouronova: fundo preto da marca, foto pequena, nome e a logo negativa (letras brancas e quadrado vermelho), nos dois temas. Embaixo dela, uma faixa fina com as cores da paleta (cinza, vermelho, azul-marinho e verde-água) se preenche conforme a página rola, e enquanto ela aparece a barra do navegador no Android também fica preta. Um toque nela volta ao início, e o botão de tema dela funciona como o do cabeçalho. Foto, nome e logo da barra são só visuais; ela não aparece sem JavaScript.
 * Tocar na foto abre a foto inteira ampliada, com fundo escuro. Fecha pelo X no canto superior direito, tocando fora da foto ou com Esc. Sem JavaScript, o toque abre o arquivo `foto-grande.jpg`.
+* Abertura: na primeira visita em cada aba, aparece por 3 segundos a logo "on it." da Ouronova, com uma contagem 3, 2, 1 num anel vermelho que gira e esvazia. Um toque pula. Ela não se repete na mesma aba (por exemplo, ao voltar do WhatsApp) e não aparece sem JavaScript. Para tirar, apague no `<head>` a linha que adiciona a classe `abrindo`.
+* Curtidas: no fim da página, "Gostou?" com um coração. Ao tocar, o coração pulsa, solta faíscas com as cores da marca e o total sobe. Cada aparelho conta uma vez (fica marcado no `localStorage`). O total fica no Abacus, um serviço gratuito de contagem sem cadastro, na chave `matheussarantes-cartao/curtidas` (para ver o total: https://abacus.jasoncameron.dev/get/matheussarantes-cartao/curtidas). Com zero curtidas ou com o serviço fora do ar, aparece só o coração.
 * Um toque duplo rápido em "Enviar pelo WhatsApp" ou "Enviar por e-mail" abre o destino uma vez só.
 * "Compartilhar" usa o menu de compartilhamento do celular. Sem ele, copia o link e avisa "Link copiado"; se nem copiar der, mostra o endereço.
 

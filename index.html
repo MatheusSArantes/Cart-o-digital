@@ -27,6 +27,8 @@
 <script>
 /* Tema escolhido no botão do canto (fica guardado só neste aparelho). Roda antes do CSS para a página não piscar. */
 (function () { try { var t = localStorage.getItem('tema'); if (t === 'claro' || t === 'escuro') document.documentElement.setAttribute('data-tema', t); } catch (e) {} })();
+/* Abertura com a logo "on it.": só na primeira vez em cada aba */
+(function () { var ja = false; try { ja = sessionStorage.getItem('abertura') === '1'; } catch (e) {} if (!ja) document.documentElement.classList.add('abrindo'); })();
 </script>
 <noscript><style>.so-js{display:none}</style></noscript>
 <style>
@@ -205,6 +207,55 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 .toast .ic{width:1.125rem;height:1.125rem;stroke-width:2}
 .toast:not(.ok) .ic{display:none}
 
+/* Abertura: logo "on it." da Ouronova e contagem regressiva de 3 segundos num anel que gira e esvazia.
+   Um toque pula. Se o script falhar, ela some sozinha depois de 3,6 s. */
+.abertura{display:none}
+.abrindo .abertura{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;
+  background:var(--grao),var(--papel);cursor:pointer;touch-action:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
+  animation:abertura-fim .01s linear 3.6s forwards}
+.abrindo .abertura.saindo{animation:abertura-sai .45s ease forwards}
+.abertura-logo{display:block;width:min(46vw,180px);height:auto;filter:drop-shadow(0 22px 36px rgba(255,0,70,.28));animation:abertura-logo .7s cubic-bezier(.2,.8,.2,1) both}
+.contagem{position:relative;display:grid;place-items:center;width:64px;height:64px}
+.contagem-anel{position:absolute;inset:0;width:100%;height:100%;animation:girar 1.2s linear infinite}
+.contagem-trilha,.contagem-arco{fill:none;stroke-width:3}
+.contagem-trilha{stroke:var(--fio)}
+.contagem-arco{stroke:#ff0046;stroke-linecap:round;stroke-dasharray:175.93;transform:rotate(-90deg);transform-origin:center;animation:esvaziar 3s linear forwards}
+.contagem-numero{font:700 1.375rem/1 var(--titulo);font-variant-numeric:tabular-nums;color:var(--tinta)}
+.contagem-numero.troca{animation:numero .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes esvaziar{to{stroke-dashoffset:175.93}}
+@keyframes abertura-logo{from{opacity:0;transform:scale(.86)}}
+@keyframes numero{from{opacity:0;transform:translateY(6px) scale(.8)}}
+@keyframes abertura-sai{to{opacity:0;transform:scale(1.04);visibility:hidden}}
+@keyframes abertura-fim{to{opacity:0;visibility:hidden}}
+
+/* Curtidas: coração com as cores da marca; o número sobe quando a pessoa curte */
+.curtir{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.curtir-texto{font-size:.9375rem;color:var(--tinta-3)}
+.coracao{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;border:1px solid var(--fio);
+  background:var(--vidro);color:var(--tinta-2);font:600 .9375rem/1 var(--sans);font-variant-numeric:tabular-nums;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:border-color .2s}
+.coracao-icone{position:relative;flex:none;width:22px;height:22px}
+.coracao-icone svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+.coracao[aria-pressed="true"]{border-color:rgba(255,0,70,.4)}
+.coracao[aria-pressed="true"] .coracao-icone svg{fill:#ff0046;stroke:#ff0046}
+.coracao.pulsa .coracao-icone svg{animation:pulsa .45s cubic-bezier(.2,.8,.2,1)}
+.coracao-icone i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;opacity:0;pointer-events:none}
+.coracao-icone i:nth-of-type(1){background:#ff0046;--dx:0px;--dy:-20px}
+.coracao-icone i:nth-of-type(2){background:#00ffc6;--dx:17px;--dy:-10px}
+.coracao-icone i:nth-of-type(3){background:#c8cdd2;--dx:17px;--dy:10px}
+.coracao-icone i:nth-of-type(4){background:#ff0046;--dx:0px;--dy:20px}
+.coracao-icone i:nth-of-type(5){background:#00ffc6;--dx:-17px;--dy:10px}
+.coracao-icone i:nth-of-type(6){background:#c8cdd2;--dx:-17px;--dy:-10px}
+.coracao.pulsa .coracao-icone i{animation:faisca .6s ease-out}
+.curtidas{display:inline-block;overflow:hidden;height:1.15em;line-height:1.15em}
+.curtidas:empty{display:none}
+.curtidas span{display:block}
+.curtidas.sobe span{animation:sobe .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pulsa{35%{transform:scale(1.35)}70%{transform:scale(.92)}}
+@keyframes faisca{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+@keyframes sobe{from{opacity:0;transform:translateY(100%)}}
+
 /* Barra fixa no topo, no estilo da Ouronova: preto da marca e logo negativa (letras brancas, quadrado vermelho).
    Aparece quando o nome sai da tela; um toque nela volta ao início, e o botão de tema acompanha. */
 .barra{position:fixed;top:0;left:0;right:0;z-index:20;background:#0d0d0d;color:#fff;cursor:pointer;
@@ -316,15 +367,26 @@ dialog:not([open]){display:none}
   .item:hover::before{opacity:1}
   .item:hover .chev{transform:translateX(3px);color:var(--tinta)}
   .tema:hover{background:var(--veu);border-color:var(--acento);color:var(--tinta)}
+  .coracao:hover{border-color:rgba(255,0,70,.45)}
   .fechar-foto:hover{background:rgba(255,255,255,.22)}
   .barra-tema:hover{background:rgba(255,255,255,.16)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
+  /* Sem movimento, a abertura só conta os números; a reserva para sumir continua valendo */
+  .abrindo .abertura{animation:abertura-fim .01s linear 3.6s forwards!important}
 }
 </style>
 </head>
 <body>
+<!-- Abertura: logo "on it." e contagem de 3 segundos (uma vez por aba; um toque pula) -->
+<div class="abertura" id="abertura" aria-hidden="true">
+  <img class="abertura-logo" src="on-it.svg" alt="" width="180" height="180">
+  <div class="contagem">
+    <svg class="contagem-anel" viewBox="0 0 64 64" focusable="false"><circle class="contagem-trilha" cx="32" cy="32" r="28"/><circle class="contagem-arco" cx="32" cy="32" r="28"/></svg>
+    <span class="contagem-numero" id="contagem-numero">3</span>
+  </div>
+</div>
 <!-- Ícones: Tabler Icons (MIT), traço ajustado -->
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-salvar" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0"/><path d="M16 19h6"/><path d="M19 16v6"/><path d="M6 21v-2a4 4 0 0 1 4-4h4"/></symbol>
@@ -434,6 +496,14 @@ dialog:not([open]){display:none}
       <button class="btn btn-mini" type="button" id="btn-qr" aria-haspopup="dialog"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-qr"/></svg>QR code</button>
     </div>
     <p class="assina">É um prazer conhecer você</p>
+    <!-- Curtidas: o total fica num serviço gratuito de contagem (Abacus); sem JavaScript, não aparece -->
+    <div class="curtir" id="curtir" hidden>
+      <span class="curtir-texto">Gostou?</span>
+      <button class="coracao" type="button" id="btn-curtir" aria-pressed="false" aria-label="Curtir o cartão">
+        <span class="coracao-icone" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="curtidas" id="curtidas" aria-hidden="true"></span>
+      </button>
+    </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ok"/></svg><span id="toast-msg"></span></div>
 
@@ -461,6 +531,26 @@ dialog:not([open]){display:none}
   'use strict';
   /* Um ouvinte de toque vazio faz o Safari do iOS aplicar :active (o único retorno visual dos botões) */
   document.addEventListener('touchstart', function () {}, { passive: true });
+
+  /* Abertura: 3, 2, 1 e abre; um toque pula. Marcada na aba para não repetir ao voltar do WhatsApp. */
+  var abertura = document.getElementById('abertura'), numeroAbertura = document.getElementById('contagem-numero');
+  if (document.documentElement.classList.contains('abrindo')) {
+    try { sessionStorage.setItem('abertura', '1'); } catch (e) { /* sem armazenamento: aparece a cada visita */ }
+    var restante = 3, relogio = 0;
+    var fecharAbertura = function () {
+      clearInterval(relogio);
+      if (abertura.classList.contains('saindo')) return;
+      abertura.classList.add('saindo');
+      setTimeout(function () { document.documentElement.classList.remove('abrindo'); }, 450);
+    };
+    relogio = setInterval(function () {
+      restante--;
+      if (restante <= 0) { fecharAbertura(); return; }
+      numeroAbertura.textContent = restante;
+      numeroAbertura.classList.remove('troca'); void numeroAbertura.offsetWidth; numeroAbertura.classList.add('troca');
+    }, 1000);
+    abertura.addEventListener('click', fecharAbertura);
+  }
 
   var WHATSAPP = '5521976122069';
   var EMAIL = 'matheus.sodre.arantes@gmail.com';
@@ -663,6 +753,50 @@ dialog:not([open]){display:none}
   }
   mostrarTema();
   botoesTema.forEach(function (b) { b.hidden = false; });
+
+  /* Curtidas: o total fica no Abacus (serviço gratuito de contagem, sem cadastro). A curtida de cada pessoa
+     fica marcada só no aparelho dela, para não contar duas vezes. Se o serviço falhar, o coração funciona mesmo assim. */
+  var CONTADOR = 'https://abacus.jasoncameron.dev', CHAVE = 'matheussarantes-cartao/curtidas';
+  var blocoCurtir = $('curtir'), btnCurtir = $('btn-curtir'), curtidasEl = $('curtidas'), total = null, curtiu = false;
+  try { curtiu = localStorage.getItem('curtiu') === '1'; } catch (e) { /* sem armazenamento */ }
+  var formato = window.Intl && Intl.NumberFormat ? new Intl.NumberFormat('pt-BR', { notation: 'compact' }) : null;
+  function mostrarCurtidas(animar) {
+    btnCurtir.setAttribute('aria-pressed', curtiu ? 'true' : 'false');
+    var texto = !total ? '' : (formato ? formato.format(total) : String(total)); /* zero ou sem resposta: só o coração */
+    if (curtidasEl.textContent !== texto) {
+      curtidasEl.textContent = '';
+      if (texto) { var s = document.createElement('span'); s.textContent = texto; curtidasEl.appendChild(s); }
+      curtidasEl.classList.remove('sobe');
+      if (animar) { void curtidasEl.offsetWidth; curtidasEl.classList.add('sobe'); }
+    }
+    btnCurtir.setAttribute('aria-label', (curtiu ? 'Você curtiu o cartão' : 'Curtir o cartão') +
+      (total === null ? '' : ' (' + total + (total === 1 ? ' curtida' : ' curtidas') + ')'));
+  }
+  function pedirContador(acao) {
+    return fetch(CONTADOR + '/' + acao + '/' + CHAVE, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { if (r.status === 404) return { value: 0 }; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { if (!j || typeof j.value !== 'number') throw new Error('resposta inesperada'); return j.value; });
+  }
+  function receber(v) { total = total === null ? v : Math.max(total, v); mostrarCurtidas(false); }
+  btnCurtir.addEventListener('click', function () {
+    btnCurtir.classList.remove('pulsa'); void btnCurtir.offsetWidth; btnCurtir.classList.add('pulsa');
+    if (curtiu) return;
+    curtiu = true;
+    try { localStorage.setItem('curtiu', '1'); } catch (e) { /* vale só nesta visita */ }
+    if (total !== null) total++;
+    mostrarCurtidas(true);
+    pedirContador('hit').then(receber, function () { /* sem conexão com o contador: fica a curtida local */ });
+  });
+  blocoCurtir.hidden = false;
+  mostrarCurtidas(false);
+  /* O total só é buscado quando o fim da página chega perto da tela */
+  var buscarTotal = function () { pedirContador('get').then(receber, function () {}); };
+  if ('IntersectionObserver' in window) {
+    var observarCurtir = new IntersectionObserver(function (itens) {
+      if (itens[0].isIntersecting) { observarCurtir.disconnect(); buscarTotal(); }
+    }, { rootMargin: '200px' });
+    observarCurtir.observe(blocoCurtir);
+  } else { buscarTotal(); }
 
   $('rodape-acoes').hidden = false;
 })();
