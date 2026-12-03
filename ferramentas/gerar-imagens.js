@@ -17,7 +17,7 @@
  *   og.png                prévia do link no WhatsApp e nas redes (1200 x 630); com --photo, a foto em círculo é o destaque
  *   apple-touch-icon.png  ícone da tela de início do iPhone (180 x 180, opaco, com o monograma)
  *   favicon.svg           ícone da aba com o monograma, legível em abas claras e escuras
- *   qr.svg                QR code do --url (correção Q, margem de 4 módulos, #111111 sobre #ffffff)
+ *   qr.svg                QR code do --url (correção H, margem de 4 módulos, #111111 sobre #ffffff, com o "on it." preto no centro)
  * Na pasta --wallpapers (criada se não existir; precisa ficar fora do site para não ser publicada):
  *   fundo-de-tela-iphone.png   1179 x 2556
  *   fundo-de-tela-android.png  1080 x 2400
@@ -148,17 +148,16 @@ function lerFontes(siteDir) {
   return face(normal, 'normal') + (italico ? face(italico, 'italic') : '');
 }
 
-/* QR code com segno: grava qr.svg e devolve a matriz para os fundos de tela.
-   boost_error=False mantém a correção em Q (o segno subiria para H quando cabe na mesma versão). */
-function gerarQr(url, destino) {
+/* QR code com segno: devolve a matriz; o qr.svg e os fundos de tela são desenhados a partir dela (svgDoQr).
+   Correção H (recupera até 30% do código): dá folga para a logo "on it." no centro. */
+function gerarQr(url) {
   const codigo = [
     'import json, sys, segno',
-    "qr = segno.make_qr(sys.argv[1], error='q', boost_error=False)",
-    "qr.save(sys.argv[2], kind='svg', scale=8, border=4, dark='#111111', light='#ffffff', xmldecl=False, svgclass=None, lineclass=None)",
+    "qr = segno.make_qr(sys.argv[1], error='h', boost_error=False)",
     "print(json.dumps({'versao': qr.version, 'erro': qr.error, 'matriz': [[1 if c else 0 for c in linha] for linha in qr.matrix]}))",
   ].join('\n');
   for (const [cmd, extra] of [['python3', []], ['python', []], ['py', ['-3']]]) {
-    const r = spawnSync(cmd, [...extra, '-c', codigo, url, destino], { encoding: 'utf8' });
+    const r = spawnSync(cmd, [...extra, '-c', codigo, url], { encoding: 'utf8' });
     if (r.error && r.error.code === 'ENOENT') continue;
     if (r.status !== 0) {
       if (/No module named .?segno/.test(r.stderr || '')) falhar('o módulo segno não está instalado. Rode: pip install segno');
@@ -166,10 +165,46 @@ function gerarQr(url, destino) {
       falhar(`segno falhou:\n${r.stderr || r.error}`);
     }
     const qr = JSON.parse(r.stdout);
-    if (String(qr.erro).toUpperCase() !== 'Q') falhar(`o QR saiu com correção ${qr.erro}, não Q`);
+    if (String(qr.erro).toUpperCase() !== 'H') falhar(`o QR saiu com correção ${qr.erro}, não H`);
     return qr;
   }
   falhar('Python 3 não encontrado. Instale o Python 3 e depois rode: pip install segno');
+}
+
+/* Lê o contorno do "on it." (on-it-mascara.svg, viewBox 0 0 370 370) para o centro do QR */
+function lerLogoOn(siteDir) {
+  try {
+    const svg = fs.readFileSync(path.join(siteDir, 'on-it-mascara.svg'), 'utf8');
+    const m = svg.match(/<path[^>]*\sd="([^"]+)"/);
+    if (m && /viewBox="0 0 370 370"/.test(svg)) return m[1];
+  } catch (e) { /* sem arquivo */ }
+  console.warn('Aviso: on-it-mascara.svg não encontrado ou fora do formato esperado; o QR sai sem a logo no centro.');
+  return null;
+}
+
+/* Desenha o QR em SVG a partir da matriz: módulos #111111 sobre branco, margem de 4 módulos e, com a logo, o "on it."
+   preto (#0d0d0d) no centro, numa área branca de cerca de 27% da largura do código, que a correção H cobre com folga. */
+function svgDoQr(matriz, logo, tamanhoPx) {
+  const m = matriz.length, n = m + 8;
+  let d = '';
+  matriz.forEach((linha, y) => {
+    for (let x = 0; x < linha.length;) {
+      if (!linha[x]) { x++; continue; }
+      let f = x; while (f < linha.length && linha[f]) f++;
+      d += `M${x + 4} ${y + 4}h${f - x}v1h${x - f}z`;
+      x = f;
+    }
+  });
+  let centro = '';
+  if (logo) {
+    let L = Math.round(m * 0.27); if (L % 2 === 0) L++;   /* área livre em módulos (ímpar, para ficar centrada) */
+    const z = 4 + (m - L) / 2, s = (L - 2) / 370;          /* a logo ocupa a área menos 1 módulo de cada lado */
+    centro = `<rect x="${z}" y="${z}" width="${L}" height="${L}" rx="0.6" fill="#ffffff"/>` +
+      `<path fill="#0d0d0d" fill-rule="evenodd" transform="translate(${z + 1} ${z + 1}) scale(${s.toFixed(6)})" d="${logo}"/>`;
+  }
+  const tam = tamanhoPx ? ` width="${tamanhoPx}" height="${tamanhoPx}"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}"${tam}><rect width="${n}" height="${n}" fill="#ffffff"/>` +
+    `<path fill="#111111" shape-rendering="crispEdges" d="${d}"/>${centro}</svg>`;
 }
 
 function carregarPlaywright() {
@@ -375,7 +410,7 @@ svg{position:absolute;inset:0;width:180px;height:180px}`;
 }
 
 /* Fundo de tela da tela de bloqueio (sem foto): nome, QR num bloco branco, frase e endereço */
-function htmlFundo({ fontes, c, nome, url, matriz, larguraPx, alturaPx }) {
+function htmlFundo({ fontes, c, nome, url, matriz, logo, larguraPx, alturaPx }) {
   const D = 3; /* densidade de pixels do celular: a página é desenhada em px CSS como num aparelho real */
   const W = larguraPx / D, H = alturaPx / D;
   const n = matriz.length + 8; /* módulos, com a margem branca de 4 de cada lado */
@@ -383,15 +418,6 @@ function htmlFundo({ fontes, c, nome, url, matriz, larguraPx, alturaPx }) {
   const ladoPx = modulo * n;
   const topoPx = Math.round(0.625 * alturaPx - ladoPx / 2); /* centro do QR em 62,5% da altura */
   const lado = ladoPx / D, topo = topoPx / D, esquerda = Math.round((larguraPx - ladoPx) / 2) / D;
-  let d = '';
-  matriz.forEach((linha, y) => {
-    for (let x = 0; x < linha.length;) {
-      if (!linha[x]) { x++; continue; }
-      let f = x; while (f < linha.length && linha[f]) f++;
-      d += `M${x + 4} ${y + 4}h${f - x}v1h${x - f}z`;
-      x = f;
-    }
-  });
   const exibicao = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const raio = (modulo * 2.5) / D;
   const css = `
@@ -409,7 +435,7 @@ body{width:${W}px;height:${H}px;background:${c.papel}}
 .frase{position:absolute;left:0;right:0;top:${topo + lado + 30}px;font:500 17px/1.3 ${SANS};color:${c['tinta-2']}}
 .url{position:absolute;left:0;right:0;top:${topo + lado + 64}px;font:500 11.5px/1.3 ${SANS};letter-spacing:.08em;color:${c['tinta-3']}}`;
   const corpo = `<div class="fundo"><h1 class="nome"></h1><div class="anel"></div>
-<div class="qr"><svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n}" height="${n}" fill="#ffffff"/><path fill="#111111" d="${d}"/></svg></div>
+<div class="qr">${svgDoQr(matriz, logo)}</div>
 <p class="frase">${esc(FRASE_FUNDO)}</p><p class="url">${esc(exibicao)}</p></div>`;
   const ajuste = { umaLinha: [30, 22], duasLinhas: [26, 20], maxL: Math.round(W * 0.84) };
   const script = SCRIPT_AJUSTE + `fontesProntas().then(function () {` +
@@ -451,7 +477,9 @@ async function principal() {
   fs.mkdirSync(a.wallpapers, { recursive: true });
   const { chromium } = carregarPlaywright();
 
-  const qr = gerarQr(a.url, path.join(a.site, 'qr.svg'));
+  const qr = gerarQr(a.url);
+  const logoOn = lerLogoOn(a.site);
+  fs.writeFileSync(path.join(a.site, 'qr.svg'), svgDoQr(qr.matriz, logoOn, (qr.matriz.length + 8) * 8) + '\n');
   const navegador = await chromium.launch();
   try {
     /* Monograma em vetor, contornado da fonte do site */
@@ -482,7 +510,7 @@ async function principal() {
     }
 
     for (const [arquivo, largura, altura] of [['fundo-de-tela-iphone.png', 1179, 2556], ['fundo-de-tela-android.png', 1080, 2400]]) {
-      const f = htmlFundo({ fontes, c: cores.escuro, nome: a.name, url: a.url, matriz: qr.matriz, larguraPx: largura, alturaPx: altura });
+      const f = htmlFundo({ fontes, c: cores.escuro, nome: a.name, url: a.url, matriz: qr.matriz, logo: logoOn, larguraPx: largura, alturaPx: altura });
       const info = await fotografar(navegador, { html: f.html, largura: f.W, altura: f.H, escala: f.D, saida: path.join(a.wallpapers, arquivo) });
       if (info.topoTexto < 0.35) console.warn(`Aviso: em ${arquivo} o nome começa em ${(info.topoTexto * 100).toFixed(1)}% da altura e pode ficar sob o relógio.`);
       if (info.baseTexto > 0.9) console.warn(`Aviso: em ${arquivo} o texto desce até ${(info.baseTexto * 100).toFixed(1)}% da altura e pode ficar sob os botões.`);
