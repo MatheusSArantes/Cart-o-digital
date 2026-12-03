@@ -183,7 +183,8 @@ function lerLogoOn(siteDir) {
 }
 
 /* Desenha o QR em SVG a partir da matriz: módulos #111111 sobre branco, margem de 4 módulos e, com a logo, o "on it."
-   preto colado direto por cima, no centro, com letras brancas sólidas e cerca de 41% do lado do código (17% da área).
+   preto colado por cima, no centro, com letras brancas sólidas, uma borda branca de 0,3 módulo e cerca de 41% do lado
+   do código (18% da área com a borda).
    Testado com zxing e OpenCV, com desfoque, giro, perspectiva, JPEG e pouco contraste: o zxing leu 100% até 44% do
    lado (19% da área); a partir de uns 46% (21% da área) o QR para de ler. 41% deixa uma folga para reflexo e tremor. */
 function svgDoQr(matriz, logo, tamanhoPx) {
@@ -200,7 +201,9 @@ function svgDoQr(matriz, logo, tamanhoPx) {
   let centro = '';
   if (logo) {
     const W = m * 0.415, z = n / 2 - W / 2;  /* largura da logo em módulos, centrada; nunca cobre os padrões de canto */
-    centro = `<g transform="translate(${z.toFixed(4)} ${z.toFixed(4)}) scale(${(W / 370).toFixed(6)})">` +
+    const b = 0.3, r = 0.129 * W;             /* borda branca bem fina (0,3 módulo), seguindo o canto arredondado */
+    centro = `<rect x="${(z - b).toFixed(4)}" y="${(z - b).toFixed(4)}" width="${(W + 2 * b).toFixed(4)}" height="${(W + 2 * b).toFixed(4)}" rx="${(r + b).toFixed(4)}" fill="#ffffff"/>` +
+      `<g transform="translate(${z.toFixed(4)} ${z.toFixed(4)}) scale(${(W / 370).toFixed(6)})">` +
       `<rect x="14" y="14" width="342" height="342" rx="40" fill="#ffffff"/>` +      /* letras brancas e sólidas */
       `<path fill="#0d0d0d" fill-rule="evenodd" d="${logo}"/></g>`;
   }
