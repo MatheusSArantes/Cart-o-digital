@@ -183,8 +183,9 @@ function lerLogoOn(siteDir) {
 }
 
 /* Desenha o QR em SVG a partir da matriz: módulos #111111 sobre branco, margem de 4 módulos e, com a logo, o "on it."
-   preto (#0d0d0d) no centro, numa área branca de cerca de 37% do lado do código (13% da área). Testado com zxing e
-   OpenCV, com desfoque, giro, perspectiva e JPEG: lê igual ao QR com logo pequena; a partir de 21% da área para de ler. */
+   preto colado direto por cima, no centro, com letras brancas sólidas e cerca de 41% do lado do código (17% da área).
+   Testado com zxing e OpenCV, com desfoque, giro, perspectiva, JPEG e pouco contraste: o zxing leu 100% até 44% do
+   lado (19% da área); a partir de uns 46% (21% da área) o QR para de ler. 41% deixa uma folga para reflexo e tremor. */
 function svgDoQr(matriz, logo, tamanhoPx) {
   const m = matriz.length, n = m + 8;
   let d = '';
@@ -198,10 +199,10 @@ function svgDoQr(matriz, logo, tamanhoPx) {
   });
   let centro = '';
   if (logo) {
-    let L = Math.round(m * 0.365); if (L % 2 === 0) L++;  /* área livre em módulos (ímpar, para ficar centrada) */
-    const z = 4 + (m - L) / 2, s = (L - 1) / 370;          /* a logo ocupa a área menos meio módulo de cada lado */
-    centro = `<rect x="${z}" y="${z}" width="${L}" height="${L}" rx="0.6" fill="#ffffff"/>` +
-      `<path fill="#0d0d0d" fill-rule="evenodd" transform="translate(${z + 0.5} ${z + 0.5}) scale(${s.toFixed(6)})" d="${logo}"/>`;
+    const W = m * 0.415, z = n / 2 - W / 2;  /* largura da logo em módulos, centrada; nunca cobre os padrões de canto */
+    centro = `<g transform="translate(${z.toFixed(4)} ${z.toFixed(4)}) scale(${(W / 370).toFixed(6)})">` +
+      `<rect x="14" y="14" width="342" height="342" rx="40" fill="#ffffff"/>` +      /* letras brancas e sólidas */
+      `<path fill="#0d0d0d" fill-rule="evenodd" d="${logo}"/></g>`;
   }
   const tam = tamanhoPx ? ` width="${tamanhoPx}" height="${tamanhoPx}"` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}"${tam}><rect width="${n}" height="${n}" fill="#ffffff"/>` +
