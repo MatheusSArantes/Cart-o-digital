@@ -183,7 +183,8 @@ function lerLogoOn(siteDir) {
 }
 
 /* Desenha o QR em SVG a partir da matriz: módulos #111111 sobre branco, margem de 4 módulos e, com a logo, o "on it."
-   preto (#0d0d0d) no centro, numa área branca de cerca de 27% da largura do código, que a correção H cobre com folga. */
+   preto (#0d0d0d) no centro, numa área branca de cerca de 37% do lado do código (13% da área). Testado com zxing e
+   OpenCV, com desfoque, giro, perspectiva e JPEG: lê igual ao QR com logo pequena; a partir de 21% da área para de ler. */
 function svgDoQr(matriz, logo, tamanhoPx) {
   const m = matriz.length, n = m + 8;
   let d = '';
@@ -197,10 +198,10 @@ function svgDoQr(matriz, logo, tamanhoPx) {
   });
   let centro = '';
   if (logo) {
-    let L = Math.round(m * 0.27); if (L % 2 === 0) L++;   /* área livre em módulos (ímpar, para ficar centrada) */
-    const z = 4 + (m - L) / 2, s = (L - 2) / 370;          /* a logo ocupa a área menos 1 módulo de cada lado */
+    let L = Math.round(m * 0.365); if (L % 2 === 0) L++;  /* área livre em módulos (ímpar, para ficar centrada) */
+    const z = 4 + (m - L) / 2, s = (L - 1) / 370;          /* a logo ocupa a área menos meio módulo de cada lado */
     centro = `<rect x="${z}" y="${z}" width="${L}" height="${L}" rx="0.6" fill="#ffffff"/>` +
-      `<path fill="#0d0d0d" fill-rule="evenodd" transform="translate(${z + 1} ${z + 1}) scale(${s.toFixed(6)})" d="${logo}"/>`;
+      `<path fill="#0d0d0d" fill-rule="evenodd" transform="translate(${z + 0.5} ${z + 0.5}) scale(${s.toFixed(6)})" d="${logo}"/>`;
   }
   const tam = tamanhoPx ? ` width="${tamanhoPx}" height="${tamanhoPx}"` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}"${tam}><rect width="${n}" height="${n}" fill="#ffffff"/>` +

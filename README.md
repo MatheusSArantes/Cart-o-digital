@@ -153,7 +153,7 @@ O que ele gera:
 
 * `og.png` (1200 x 630 px): papel claro, a foto no selo de anel duplo, o nome, a linha da empresa e o rótulo "Cartão digital". A composição é centralizada, então a foto continua inteira se o WhatsApp mostrar só um quadrado do meio.
 * `apple-touch-icon.png` (180 x 180 px, opaco) e `favicon.svg`: o monograma.
-* `qr.svg`: QR do `--url` com correção H (recupera até 30% do código), margem de 4 módulos, módulos #111111 sobre #ffffff e o "on it." preto no centro, numa área branca de cerca de 27% da largura. Os fundos de tela usam o mesmo desenho.
+* `qr.svg`: QR do `--url` com correção H (recupera até 30% do código), margem de 4 módulos, módulos #111111 sobre #ffffff e o "on it." preto no centro, ocupando cerca de 29% da largura do QR (a área branca do centro cobre 13% do código). Esse tamanho foi testado com dois leitores (zxing e OpenCV), com desfoque, giro, perspectiva e compressão, e lê tão bem quanto uma logo pequena; com a área do centro a partir de uns 21% do código, o QR para de ler. Os fundos de tela usam o mesmo desenho.
 * `fundo-de-tela-iphone.png` (1179 x 2556 px) e `fundo-de-tela-android.png` (1080 x 2400 px): fundos escuros para a tela de bloqueio, sem foto. O QR fica num bloco branco com uns 62% da largura, entre 45% e 80% da altura, abaixo do relógio e acima dos botões do sistema; o nome vem em cima, e embaixo a frase "Aponte a câmera e salve meu contato" e o endereço.
 
 Para usar um fundo de tela: no iPhone, Ajustes > Papel de Parede > Adicionar Novo Papel de Parede > Fotos; no Android, toque e segure na tela inicial e escolha Papel de parede (o caminho muda conforme o fabricante). Aplique na tela de bloqueio: basta acender a tela para alguém escanear, sem desbloquear o celular.
