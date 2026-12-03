@@ -29,6 +29,15 @@
 (function () { try { var t = localStorage.getItem('tema'); if (t === 'claro' || t === 'escuro') document.documentElement.setAttribute('data-tema', t); } catch (e) {} })();
 /* Abertura com a logo "on it.": só na primeira vez em cada aba */
 (function () { var ja = false; try { ja = sessionStorage.getItem('abertura') === '1'; } catch (e) {} if (!ja) document.documentElement.classList.add('abrindo'); })();
+/* Cor sorteada da abertura (logo e anel iguais), entre as cores do guia legíveis em cada tema */
+(function () {
+  var r = document.documentElement, t = r.getAttribute('data-tema');
+  var escuro = t ? t === 'escuro' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var cores = escuro ? [['#ff0046', 'rgba(255,0,70,.2)'], ['#00ffc6', 'rgba(0,255,198,.14)'], ['#c8cdd2', 'rgba(200,205,210,.12)']]
+                     : [['#ff0046', 'rgba(255,0,70,.2)'], ['#000066', 'rgba(0,0,102,.18)'], ['#0d0d0d', 'rgba(13,13,13,.16)']];
+  var c = cores[Math.floor(Math.random() * cores.length)];
+  r.style.setProperty('--cor-abertura', c[0]); r.style.setProperty('--brilho-abertura', c[1]);
+})();
 </script>
 <noscript><style>.so-js{display:none}</style></noscript>
 <style>
@@ -207,20 +216,22 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 .toast .ic{width:1.125rem;height:1.125rem;stroke-width:2}
 .toast:not(.ok) .ic{display:none}
 
-/* Abertura: logo "on it." da Ouronova e contagem regressiva de 3 segundos num anel que gira e esvazia.
-   Um toque pula. Se o script falhar, ela some sozinha depois de 3,6 s. */
+/* Abertura: logo "on it." da Ouronova e contagem regressiva 3, 2, 1 em 2,5 s, num anel que gira e esvazia.
+   A cor da logo e do anel é sorteada no <head>. Um toque pula. Se o script falhar, ela some sozinha depois de 3,1 s. */
 .abertura{display:none}
 .abrindo .abertura{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;
   background:var(--grao),var(--papel);cursor:pointer;touch-action:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;
-  animation:abertura-fim .01s linear 3.6s forwards}
+  animation:abertura-fim .01s linear 3.1s forwards}
 .abrindo .abertura.saindo{animation:abertura-sai .45s ease forwards}
-.abertura-logo{display:block;width:min(46vw,180px);height:auto;filter:drop-shadow(0 22px 36px rgba(255,0,70,.28));animation:abertura-logo .7s cubic-bezier(.2,.8,.2,1) both}
+.abertura-logo{display:block;filter:drop-shadow(0 22px 34px var(--brilho-abertura,rgba(255,0,70,.2)));animation:abertura-logo .7s cubic-bezier(.2,.8,.2,1) both}
+.abertura-on{display:block;width:min(46vw,180px);aspect-ratio:1;background:var(--cor-abertura,#ff0046);
+  -webkit-mask:url(on-it.svg) center/contain no-repeat;mask:url(on-it.svg) center/contain no-repeat}
 .contagem{position:relative;display:grid;place-items:center;width:64px;height:64px}
 .contagem-anel{position:absolute;inset:0;width:100%;height:100%;animation:girar 1.2s linear infinite}
 .contagem-trilha,.contagem-arco{fill:none;stroke-width:3}
 .contagem-trilha{stroke:var(--fio)}
-.contagem-arco{stroke:#ff0046;stroke-linecap:round;stroke-dasharray:175.93;transform:rotate(-90deg);transform-origin:center;animation:esvaziar 3s linear forwards}
-.contagem-numero{font:700 1.375rem/1 var(--titulo);font-variant-numeric:tabular-nums;color:var(--tinta)}
+.contagem-arco{stroke:var(--cor-abertura,#ff0046);stroke-linecap:round;stroke-dasharray:175.93;transform:rotate(-90deg);transform-origin:center;animation:esvaziar 2.5s linear forwards}
+.contagem-numero{font:700 1.375rem/1 var(--titulo);color:var(--tinta)}
 .contagem-numero.troca{animation:numero .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes girar{to{transform:rotate(360deg)}}
 @keyframes esvaziar{to{stroke-dashoffset:175.93}}
@@ -373,15 +384,21 @@ dialog:not([open]){display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
-  /* Sem movimento, a abertura só conta os números; a reserva para sumir continua valendo */
-  .abrindo .abertura{animation:abertura-fim .01s linear 3.6s forwards!important}
+  .abrindo .abertura{animation:abertura-fim .01s linear 3.1s forwards!important}
+  /* O anel da abertura e o coração continuam animados: são pequenos e mostram progresso ou resposta ao toque */
+  .contagem-anel{animation:girar 1.2s linear infinite!important}
+  .contagem-arco{animation:esvaziar 2.5s linear forwards!important}
+  .contagem-numero.troca{animation:numero .35s cubic-bezier(.2,.8,.2,1)!important}
+  .coracao.pulsa .coracao-icone svg{animation:pulsa .45s cubic-bezier(.2,.8,.2,1)!important}
+  .coracao.pulsa .coracao-icone i{animation:faisca .6s ease-out!important}
+  .curtidas.sobe span{animation:sobe .35s cubic-bezier(.2,.8,.2,1)!important}
 }
 </style>
 </head>
 <body>
 <!-- Abertura: logo "on it." e contagem de 3 segundos (uma vez por aba; um toque pula) -->
 <div class="abertura" id="abertura" aria-hidden="true">
-  <img class="abertura-logo" src="on-it.svg" alt="" width="180" height="180">
+  <span class="abertura-logo"><span class="abertura-on"></span></span>
   <div class="contagem">
     <svg class="contagem-anel" viewBox="0 0 64 64" focusable="false"><circle class="contagem-trilha" cx="32" cy="32" r="28"/><circle class="contagem-arco" cx="32" cy="32" r="28"/></svg>
     <span class="contagem-numero" id="contagem-numero">3</span>
@@ -532,11 +549,11 @@ dialog:not([open]){display:none}
   /* Um ouvinte de toque vazio faz o Safari do iOS aplicar :active (o único retorno visual dos botões) */
   document.addEventListener('touchstart', function () {}, { passive: true });
 
-  /* Abertura: 3, 2, 1 e abre; um toque pula. Marcada na aba para não repetir ao voltar do WhatsApp. */
+  /* Abertura: 3, 2, 1 em 2,5 s e abre; um toque pula. Marcada na aba para não repetir ao voltar do WhatsApp. */
   var abertura = document.getElementById('abertura'), numeroAbertura = document.getElementById('contagem-numero');
   if (document.documentElement.classList.contains('abrindo')) {
     try { sessionStorage.setItem('abertura', '1'); } catch (e) { /* sem armazenamento: aparece a cada visita */ }
-    var restante = 3, relogio = 0;
+    var DURACAO = 2500, inicioAbertura = Date.now(), relogio = 0;
     var fecharAbertura = function () {
       clearInterval(relogio);
       if (abertura.classList.contains('saindo')) return;
@@ -544,11 +561,14 @@ dialog:not([open]){display:none}
       setTimeout(function () { document.documentElement.classList.remove('abrindo'); }, 450);
     };
     relogio = setInterval(function () {
-      restante--;
-      if (restante <= 0) { fecharAbertura(); return; }
-      numeroAbertura.textContent = restante;
-      numeroAbertura.classList.remove('troca'); void numeroAbertura.offsetWidth; numeroAbertura.classList.add('troca');
-    }, 1000);
+      var passou = Date.now() - inicioAbertura;
+      if (passou >= DURACAO) { fecharAbertura(); return; }
+      var n = String(3 - Math.floor(passou / (DURACAO / 3)));
+      if (numeroAbertura.textContent !== n) {
+        numeroAbertura.textContent = n;
+        numeroAbertura.classList.remove('troca'); void numeroAbertura.offsetWidth; numeroAbertura.classList.add('troca');
+      }
+    }, 50);
     abertura.addEventListener('click', fecharAbertura);
   }
 
