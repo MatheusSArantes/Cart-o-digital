@@ -216,7 +216,7 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 .toast .ic{width:1.125rem;height:1.125rem;stroke-width:2}
 .toast:not(.ok) .ic{display:none}
 
-/* Abertura: logo "on it." da Ouronova e contagem 1, 2, 3 em 2,5 s, num anel que gira e se completa.
+/* Abertura: logo "on it." da Ouronova e contagem regressiva 3, 2, 1 em 2,5 s, num anel que gira e esvazia.
    A cor da logo e do anel é sorteada no <head>. Um toque pula. Se o script falhar, ela some sozinha depois de 3,1 s. */
 .abertura{display:none}
 .abrindo .abertura{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;
@@ -230,11 +230,11 @@ input[aria-invalid="true"]:-webkit-autofill{box-shadow:0 0 0 100px var(--campo) 
 .contagem-anel{position:absolute;inset:0;width:100%;height:100%;animation:girar 1.2s linear infinite}
 .contagem-trilha,.contagem-arco{fill:none;stroke-width:3}
 .contagem-trilha{stroke:var(--fio)}
-.contagem-arco{stroke:var(--cor-abertura,#ff0046);stroke-linecap:round;stroke-dasharray:175.93;transform:rotate(-90deg);transform-origin:center;animation:encher 2.5s linear both}
+.contagem-arco{stroke:var(--cor-abertura,#ff0046);stroke-linecap:round;stroke-dasharray:175.93;transform:rotate(-90deg);transform-origin:center;animation:esvaziar 2.5s linear forwards}
 .contagem-numero{font:700 1.375rem/1 var(--titulo);color:var(--tinta)}
 .contagem-numero.troca{animation:numero .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes girar{to{transform:rotate(360deg)}}
-@keyframes encher{from{stroke-dashoffset:175.93}to{stroke-dashoffset:0}}
+@keyframes esvaziar{to{stroke-dashoffset:175.93}}
 @keyframes abertura-logo{from{opacity:0;transform:scale(.86)}}
 @keyframes numero{from{opacity:0;transform:translateY(6px) scale(.8)}}
 @keyframes abertura-sai{to{opacity:0;transform:scale(1.04);visibility:hidden}}
@@ -387,7 +387,7 @@ dialog:not([open]){display:none}
   .abrindo .abertura{animation:abertura-fim .01s linear 3.1s forwards!important}
   /* O anel da abertura e o coração continuam animados: são pequenos e mostram progresso ou resposta ao toque */
   .contagem-anel{animation:girar 1.2s linear infinite!important}
-  .contagem-arco{animation:encher 2.5s linear both!important}
+  .contagem-arco{animation:esvaziar 2.5s linear forwards!important}
   .contagem-numero.troca{animation:numero .35s cubic-bezier(.2,.8,.2,1)!important}
   .coracao.pulsa .coracao-icone svg{animation:pulsa .45s cubic-bezier(.2,.8,.2,1)!important}
   .coracao.pulsa .coracao-icone i{animation:faisca .6s ease-out!important}
@@ -401,7 +401,7 @@ dialog:not([open]){display:none}
   <span class="abertura-logo"><span class="abertura-on"></span></span>
   <div class="contagem">
     <svg class="contagem-anel" viewBox="0 0 64 64" focusable="false"><circle class="contagem-trilha" cx="32" cy="32" r="28"/><circle class="contagem-arco" cx="32" cy="32" r="28"/></svg>
-    <span class="contagem-numero" id="contagem-numero">1</span>
+    <span class="contagem-numero" id="contagem-numero">3</span>
   </div>
 </div>
 <!-- Ícones: Tabler Icons (MIT), traço ajustado -->
@@ -549,7 +549,7 @@ dialog:not([open]){display:none}
   /* Um ouvinte de toque vazio faz o Safari do iOS aplicar :active (o único retorno visual dos botões) */
   document.addEventListener('touchstart', function () {}, { passive: true });
 
-  /* Abertura: 1, 2, 3 em 2,5 s e abre; um toque pula. Marcada na aba para não repetir ao voltar do WhatsApp. */
+  /* Abertura: 3, 2, 1 em 2,5 s e abre; um toque pula. Marcada na aba para não repetir ao voltar do WhatsApp. */
   var abertura = document.getElementById('abertura'), numeroAbertura = document.getElementById('contagem-numero');
   if (document.documentElement.classList.contains('abrindo')) {
     try { sessionStorage.setItem('abertura', '1'); } catch (e) { /* sem armazenamento: aparece a cada visita */ }
@@ -563,7 +563,7 @@ dialog:not([open]){display:none}
     relogio = setInterval(function () {
       var passou = Date.now() - inicioAbertura;
       if (passou >= DURACAO) { fecharAbertura(); return; }
-      var n = String(Math.min(3, 1 + Math.floor(passou / (DURACAO / 3))));
+      var n = String(3 - Math.floor(passou / (DURACAO / 3)));
       if (numeroAbertura.textContent !== n) {
         numeroAbertura.textContent = n;
         numeroAbertura.classList.remove('troca'); void numeroAbertura.offsetWidth; numeroAbertura.classList.add('troca');
